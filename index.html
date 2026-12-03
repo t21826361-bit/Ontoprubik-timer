@@ -1,0 +1,2602 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rubik Timer Pro - Đồng hồ bấm giờ Rubik 3x3 chuẩn WCA & Thư viện CFOP</title>
+  <meta name="description" content="Rubik Timer Pro: Đồng hồ bấm giờ Rubik 3x3 chuẩn WCA miễn phí, tự động tính ao5, ao12, luyện tập Cross, F2L, OLL, PLL kèm mô phỏng 3D tương tác.">
+  <meta name="keywords" content="rubik timer, web rubik timer, đồng hồ bấm giờ rubik, bấm giờ rubik 3x3, wca timer, cfop 3x3, f2l oll pll">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Rubik Timer Pro - Đồng hồ bấm giờ Rubik 3x3 & Thư viện CFOP">
+  <meta property="og:description" content="Bấm giờ Rubik 3x3 chuẩn WCA, thống kê ao5/ao12, biểu đồ tiến độ và thư viện 119 công thức CFOP kèm Demo 3D.">
+  <meta property="og:type" content="website">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Rubik Timer Pro",
+    "applicationCategory": "GameApplication",
+    "operatingSystem": "Web",
+    "description": "Đồng hồ bấm giờ Rubik 3x3 chuẩn WCA, tính ao5/ao12 và thư viện công thức CFOP kèm mô phỏng 3D."
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: rgba(30, 41, 59, 0.78);
+      --surface-solid: #1e293b;
+      --surface-hover: rgba(51, 65, 85, 0.85);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --ready: #22c55e;
+      --holding: #ef4444;
+      --border: rgba(148, 163, 184, 0.22);
+      --danger: #f43f5e;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      user-select: none;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Lớp nền đồ họa & hình ảnh sắc nét */
+    #bgLayer {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      image-rendering: -webkit-optimize-contrast;
+      image-rendering: high-quality;
+      transition: background 0.4s ease, opacity 0.4s ease;
+    }
+
+    /* Lớp phủ tối nhẹ để không che mất chi tiết ảnh nền */
+    #bgOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: radial-gradient(circle at center, rgba(15, 23, 42, 0.14), rgba(15, 23, 42, 0.42));
+      pointer-events: none;
+      transition: background 0.3s ease;
+    }
+
+    /* Các chủ đề nền đồ họa có sẵn */
+    .bg-theme-cosmic {
+      background:
+        radial-gradient(circle at 18% 20%, rgba(56, 189, 248, 0.28), transparent 42%),
+        radial-gradient(circle at 82% 75%, rgba(168, 85, 247, 0.26), transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(14, 165, 233, 0.12), transparent 60%),
+        linear-gradient(135deg, #090d16 0%, #0f172a 50%, #17153b 100%);
+    }
+
+    .bg-theme-aurora {
+      background:
+        radial-gradient(circle at 20% 80%, rgba(16, 185, 129, 0.28), transparent 45%),
+        radial-gradient(circle at 80% 15%, rgba(6, 182, 212, 0.3), transparent 45%),
+        linear-gradient(160deg, #06181c 0%, #0f172a 55%, #0a2533 100%);
+    }
+
+    .bg-theme-sunset {
+      background:
+        radial-gradient(circle at 80% 20%, rgba(244, 63, 94, 0.28), transparent 45%),
+        radial-gradient(circle at 20% 80%, rgba(245, 158, 11, 0.25), transparent 48%),
+        linear-gradient(135deg, #1a0b16 0%, #1e142b 50%, #0f172a 100%);
+    }
+
+    .bg-theme-cube {
+      background-color: #0b1120;
+      background-image:
+        linear-gradient(30deg, #131c31 12%, transparent 12.5%, transparent 87%, #131c31 87.5%, #131c31),
+        linear-gradient(150deg, #131c31 12%, transparent 12.5%, transparent 87%, #131c31 87.5%, #131c31),
+        linear-gradient(30deg, #131c31 12%, transparent 12.5%, transparent 87%, #131c31 87.5%, #131c31),
+        linear-gradient(150deg, #131c31 12%, transparent 12.5%, transparent 87%, #131c31 87.5%, #131c31),
+        linear-gradient(60deg, rgba(56, 189, 248, 0.12) 25%, transparent 25.5%, transparent 75%, rgba(56, 189, 248, 0.12) 75%, rgba(56, 189, 248, 0.12)),
+        linear-gradient(60deg, rgba(56, 189, 248, 0.12) 25%, transparent 25.5%, transparent 75%, rgba(56, 189, 248, 0.12) 75%, rgba(56, 189, 248, 0.12));
+      background-size: 80px 140px;
+      background-position: 0 0, 0 0, 40px 70px, 40px 70px, 0 0, 40px 70px;
+    }
+
+    .bg-theme-off {
+      background: #0f172a;
+    }
+
+    header {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-shadow: 0 2px 12px rgba(56, 189, 248, 0.35);
+    }
+
+    .cube-icon {
+      display: inline-grid;
+      grid-template-columns: repeat(3, 6px);
+      gap: 2px;
+      padding: 4px;
+      background: rgba(15, 23, 42, 0.8);
+      border-radius: 6px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+
+    .cube-icon span {
+      width: 6px;
+      height: 6px;
+      border-radius: 1.5px;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: var(--surface-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn.active-pill {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.15);
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: rgba(244, 63, 94, 0.35);
+    }
+
+    .btn-danger:hover {
+      background: rgba(244, 63, 94, 0.18);
+    }
+
+    /* Bảng điều khiển Giao diện & Âm thanh */
+    .studio-panel {
+      width: 100%;
+      max-width: 920px;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-top: 14px;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .studio-panel.open {
+      display: flex;
+    }
+
+    .studio-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .studio-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      min-width: 150px;
+    }
+
+    .studio-options {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .theme-chip {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.65);
+      color: #cbd5e1;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .theme-chip:hover {
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .theme-chip.selected {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .url-input-group {
+      display: flex;
+      flex: 1;
+      min-width: 240px;
+      gap: 6px;
+    }
+
+    .url-input {
+      flex: 1;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      color: #f8fafc;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .url-input:focus {
+      border-color: var(--accent);
+    }
+
+    .volume-slider {
+      accent-color: var(--accent);
+      width: 110px;
+      cursor: pointer;
+    }
+
+    .scramble-box {
+      width: 100%;
+      max-width: 920px;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 24px;
+      margin-top: 18px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    .scramble-text {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: clamp(1.2rem, 3vw, 1.65rem);
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: #f1f5f9;
+      line-height: 1.4;
+    }
+
+    .scramble-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .timer-area {
+      flex: 1;
+      width: 100%;
+      max-width: 920px;
+      min-height: 230px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      margin: 16px 0;
+      border-radius: 18px;
+      cursor: pointer;
+      touch-action: manipulation;
+      position: relative;
+    }
+
+    .timer-display {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: clamp(4.6rem, 14vw, 7.8rem);
+      font-weight: 800;
+      line-height: 1;
+      transition: color 0.1s ease, transform 0.1s ease;
+      text-shadow: 0 6px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    .timer-display.holding {
+      color: var(--holding);
+      transform: scale(0.98);
+    }
+
+    .timer-display.ready {
+      color: var(--ready);
+      text-shadow: 0 0 30px rgba(34, 197, 94, 0.45);
+    }
+
+    .timer-hint {
+      margin-top: 14px;
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.55);
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+
+    .stats-grid {
+      width: 100%;
+      max-width: 920px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-family: 'Consolas', monospace;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    /* Phần chú thích giải thích thuật ngữ */
+    .legend-box {
+      width: 100%;
+      max-width: 920px;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 20px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 24px;
+      font-size: 0.87rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .badge-plus2 {
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid var(--warning);
+      color: var(--warning);
+      padding: 1px 7px;
+      border-radius: 5px;
+      font-family: 'Consolas', monospace;
+      font-weight: 700;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+    }
+
+    .badge-dnf {
+      background: rgba(244, 63, 94, 0.2);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      padding: 1px 7px;
+      border-radius: 5px;
+      font-family: 'Consolas', monospace;
+      font-weight: 700;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+    }
+
+    .badge-ao {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--accent);
+      padding: 1px 7px;
+      border-radius: 5px;
+      font-family: 'Consolas', monospace;
+      font-weight: 700;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+    }
+
+    .history-section {
+      width: 100%;
+      max-width: 920px;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    }
+
+    .history-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+
+    .table-wrapper {
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+    }
+
+    th {
+      background: rgba(15, 23, 42, 0.75);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 10px;
+      position: sticky;
+      top: 0;
+    }
+
+    td {
+      padding: 10px;
+      border-top: 1px solid var(--border);
+      font-family: 'Consolas', monospace;
+      font-size: 1rem;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .time-cell {
+      cursor: pointer;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .time-cell:hover {
+      text-decoration: underline;
+      color: var(--accent);
+    }
+
+    .action-btns {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .mini-btn.active-plus2 {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: var(--warning);
+      color: var(--warning);
+    }
+
+    .mini-btn.active-dnf {
+      background: rgba(244, 63, 94, 0.22);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      max-width: 440px;
+      width: 100%;
+    }
+
+    .modal h3 {
+      margin-bottom: 12px;
+      color: var(--accent);
+    }
+
+    .modal p {
+      margin-bottom: 10px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      font-size: 0.95rem;
+    }
+
+    .modal-scramble {
+      background: var(--bg);
+      padding: 12px;
+      border-radius: 8px;
+      font-family: 'Consolas', monospace;
+      margin: 12px 0;
+      word-break: break-word;
+    }
+
+    @media (max-width: 640px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* ===== BẢN NÂNG CẤP PRO ===== */
+    :root { --panel-border: rgba(148,163,184,.16); }
+    body { padding: clamp(12px, 2.4vw, 24px); }
+    .btn, .theme-chip, .mini-btn { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .pro-panel { width:100%; max-width:920px; margin:14px 0 18px; padding:18px; border:1px solid var(--panel-border); border-radius:16px; background:rgba(15,23,42,.78); box-shadow:0 12px 30px rgba(0,0,0,.18); }
+    .pro-panel h2 { font-size:1.05rem; margin-bottom:12px; color:#e2e8f0; }
+    .pro-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:9px; }
+    .pro-toolbar label { color:var(--text-muted); font-size:.86rem; }
+    .pro-select,.pro-input { min-width:120px; background:#0b1220; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:9px 10px; }
+    .pro-input { width:130px; }
+    .pro-note { color:var(--text-muted); font-size:.82rem; line-height:1.5; margin-top:10px; }
+    .pro-grid { display:grid; grid-template-columns:1.3fr 1fr; gap:14px; }
+    .chart-wrap { height:190px; position:relative; }
+    #progressChart { width:100%; height:100%; display:block; }
+    .cfop-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:9px; }
+    .cfop-card { background:rgba(30,41,59,.72); border:1px solid var(--border); border-radius:10px; padding:11px; text-align:center; }
+    .cfop-card b { display:block; color:var(--accent); font:700 1.15rem Consolas,monospace; margin-top:5px; }
+    .file-input { display:none; }
+    .inspection-badge { color:var(--warning); font-weight:700; min-height:1.2em; }
+    .empty-state { text-align:center; color:var(--text-muted); padding:24px 10px; }
+    .history-header { gap:10px; flex-wrap:wrap; }
+    .history-header small { color:var(--text-muted); font-weight:400; }
+    @media(max-width:700px) { .pro-grid {grid-template-columns:1fr;} .cfop-grid {grid-template-columns:repeat(2,1fr);} .timer-area {min-height:190px;} .scramble-box {padding:15px;} }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after {scroll-behavior:auto!important; transition:none!important; animation:none!important;} }
+
+
+    /* Điều hướng và các trang riêng */
+    .main-nav { width:100%; max-width:920px; display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 4px; }
+    .nav-tab,.cfop-tab { border:1px solid var(--border); border-radius:10px; padding:10px 15px; background:rgba(15,23,42,.76); color:var(--text); cursor:pointer; font-weight:700; }
+    .nav-tab.active,.cfop-tab.active { color:var(--accent); border-color:var(--accent); background:rgba(56,189,248,.14); }
+    .app-view { display:none; width:100%; max-width:920px; } .app-view.active { display:block; }
+    .music-custom-controls { min-width:0; flex-wrap:wrap; } .music-url { min-width:190px; }
+    #customAudioPlayer { width:min(100%,320px); height:36px; }
+    .section-heading,.inbox-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    .library-count { color:var(--accent); font-size:.85rem; font-weight:800; border:1px solid var(--border); border-radius:20px; padding:6px 10px; }
+    .cfop-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0; } .cfop-tab small { opacity:.75; }
+    .cross-guide { color:#dbeafe; line-height:1.7; } .cross-guide h3 { color:var(--accent); margin:8px 0; } .cross-guide p { margin:8px 0; } .cross-guide ol { padding-left:22px; } .cross-guide li { margin:7px 0; }
+    .cross-tip { margin-top:14px; padding:12px; border-radius:10px; background:rgba(56,189,248,.09); border:1px solid var(--border); }
+    .algorithm-toolbar { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; } .algorithm-search { flex:1; min-width:200px; }
+    .algorithm-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:12px; }
+    .algorithm-card { padding:13px; border-radius:12px; border:1px solid var(--border); background:rgba(30,41,59,.76); min-width:0; }
+    .algorithm-card-head { display:flex; justify-content:space-between; gap:10px; align-items:center; margin-bottom:9px; } .algorithm-card h3 { color:var(--accent); font-size:1rem; }
+    .algorithm-group { color:var(--text-muted); font-size:.75rem; } .algorithm-notation { display:block; font:600 .96rem/1.8 Consolas,monospace; overflow-wrap:anywhere; color:#f8fafc; user-select:text; }
+    .algorithm-actions { display:flex; justify-content:flex-end; margin-top:9px; } .algorithm-source { color:var(--text-muted); font-size:.8rem; margin-top:14px; } .algorithm-source a { color:var(--accent); }
+    .notation-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } .notation-grid>div { padding:11px; border:1px solid var(--border); border-radius:10px; background:rgba(30,41,59,.6); } .notation-grid b,.notation-grid span { display:block; } .notation-grid b { color:var(--accent); margin-bottom:5px; } .notation-grid span { color:#cbd5e1; font-size:.88rem; line-height:1.5; }
+    .feedback-form { display:grid; gap:9px; max-width:650px; margin-top:14px; } .feedback-form label { color:#cbd5e1; font-size:.88rem; font-weight:700; }
+    .feedback-textarea { min-height:140px; resize:vertical; background:#0b1220; border:1px solid var(--border); border-radius:9px; color:var(--text); padding:11px; font:inherit; } .feedback-contact { width:100%; max-width:360px; } .wide-input { width:100%; max-width:360px; }
+    .primary-action { justify-content:center; max-width:220px; background:rgba(14,165,233,.2); border-color:rgba(56,189,248,.55); }
+    .inbox-list { display:grid; gap:10px; margin-top:14px; } .inbox-item { border:1px solid var(--border); background:rgba(30,41,59,.72); border-radius:11px; padding:13px; }
+    .inbox-item p { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.55; margin:8px 0; } .inbox-meta { color:var(--text-muted); font-size:.78rem; }
+    .inbox-item-top { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; align-items:center; }
+    .account-panel { margin-top:14px; padding:14px; border:1px solid var(--border); border-radius:12px; background:rgba(15,23,42,.42); }
+    .account-tabs { display:flex; gap:8px; margin:10px 0 4px; flex-wrap:wrap; }
+    .account-tabs .cfop-tab { padding:8px 13px; }
+    .auth-form { display:grid; gap:9px; max-width:520px; margin-top:12px; }
+    .auth-form label { color:#cbd5e1; font-size:.88rem; font-weight:700; }
+    .auth-status { min-height:1.3em; color:var(--text-muted); font-size:.86rem; }
+    .account-signed-in { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+    .feedback-composer { margin-top:16px; padding-top:16px; border-top:1px solid var(--border); }
+    .daily-limit-note { padding:9px 11px; border-radius:9px; background:rgba(56,189,248,.08); border:1px solid var(--border); color:#cbd5e1; font-size:.85rem; line-height:1.5; }
+    .public-feed { margin-top:14px; }
+    .feedback-tag { display:inline-flex; align-items:center; padding:3px 8px; border-radius:20px; font-size:.75rem; font-weight:800; border:1px solid var(--border); }
+    .feedback-tag.bug { color:#fda4af; border-color:rgba(244,63,94,.45); background:rgba(244,63,94,.12); }
+    .feedback-tag.idea { color:#7dd3fc; border-color:rgba(56,189,248,.4); background:rgba(56,189,248,.1); }
+    .public-feed-empty { padding:16px; border:1px dashed var(--border); border-radius:10px; color:var(--text-muted); text-align:center; }
+    .primary-action:disabled { opacity:.5; cursor:not-allowed; transform:none; }
+    @media(max-width:640px) { .algorithm-cards,.notation-grid { grid-template-columns:1fr; } .nav-tab { flex:1 1 auto; } .music-custom-controls { width:100%; } .music-url { flex:1 1 100%; } }
+
+
+    .cfop-visual-row { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+    .cfop-2d-canvas { width:74px; height:74px; border-radius:10px; background:rgba(15,23,42,.85); border:1px solid var(--border); flex-shrink:0; cursor:pointer; }
+    .cfop-card-info { flex:1; min-width:0; }
+    .algorithm-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:9px; flex-wrap:wrap; }
+    .algo-3d-modal { max-width:460px; text-align:center; }
+    #algo3dCanvas { width:100%; height:270px; background:radial-gradient(circle at center, rgba(56,189,248,.12), rgba(15,23,42,.95)); border:1px solid var(--border); border-radius:12px; cursor:grab; touch-action:none; display:block; margin:10px 0; }
+    #algo3dCanvas:active { cursor:grabbing; }
+    .algo-3d-controls { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:10px; }
+
+
+    .admin-reply-box { margin-top:10px; padding:10px 12px; border-radius:9px; background:rgba(56,189,248,0.1); border-left:3px solid var(--accent); }
+    .admin-reply-head { font-size:0.78rem; font-weight:800; color:var(--accent); margin-bottom:4px; }
+    .admin-reply-text { font-size:0.9rem; color:#e2e8f0; white-space:pre-wrap; margin:0; }
+    .admin-reply-form { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+    .admin-reply-input { flex:1; min-width:220px; background:#0b1220; border:1px solid var(--border); border-radius:8px; color:var(--text); padding:7px 10px; font:inherit; font-size:0.86rem; }
+  </style>
+</head>
+<body>
+
+  <!-- Lớp nền đồ họa & ảnh -->
+  <div id="bgLayer" class="bg-theme-cosmic"></div>
+  <div id="bgOverlay"></div>
+
+  <header>
+    <div class="logo">
+      <div class="cube-icon" aria-hidden="true">
+        <span style="background:#ef4444"></span>
+        <span style="background:#38bdf8"></span>
+        <span style="background:#facc15"></span>
+        <span style="background:#22c55e"></span>
+        <span style="background:#f8fafc"></span>
+        <span style="background:#f97316"></span>
+        <span style="background:#38bdf8"></span>
+        <span style="background:#facc15"></span>
+        <span style="background:#22c55e"></span>
+      </div>
+      <span>RUBIK TIMER PRO</span>
+    </div>
+
+    <div class="header-controls">
+      <button class="btn" id="musicToggleBtn" onclick="toggleMusic()">🔇 Nhạc nền: Tắt</button>
+      <button class="btn" id="bgToggleBtn" onclick="toggleBgOnOff()">🖼️ Nền: Bật</button>
+      <button class="btn" id="studioToggleBtn" onclick="toggleStudioPanel()">🎨 Tùy chỉnh nền &amp; nhạc</button>
+      <button class="btn btn-danger" onclick="clearAll()">Xóa toàn bộ</button>
+    </div>
+  </header>
+
+
+  <nav class="main-nav" aria-label="Điều hướng chính">
+    <button class="nav-tab active" data-view="timerView">⏱ Đồng hồ</button>
+    <button class="nav-tab" data-view="cfopView">📚 Thư viện CFOP</button>
+    <button class="nav-tab" data-view="feedbackView">✉ Góp ý / Báo lỗi</button>
+    <button class="nav-tab" id="adminNav" data-view="adminView" hidden>🔐 Admin</button>
+  </nav>
+
+  <main class="app-view active" id="timerView">
+  <!-- Bảng tùy chỉnh nền ảnh và nhạc nền nhẹ -->
+  <div class="studio-panel" id="studioPanel">
+    <div class="studio-row">
+      <div class="studio-label">🎵 Nhạc nền thư giãn:</div>
+      <div class="studio-options">
+        <button class="theme-chip selected" data-track="ambient" onclick="selectMusicTrack('ambient', this)">Piano &amp; Mưa nhẹ</button>
+        <button class="theme-chip" data-track="zen" onclick="selectMusicTrack('zen', this)">Thiền tập trung</button>
+        <button class="theme-chip" data-track="lofi" onclick="selectMusicTrack('lofi', this)">Hợp âm Lo-fi êm</button>
+        <span style="font-size:0.82rem; color:var(--text-muted); margin-left:6px;">Âm lượng:</span>
+        <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="35" oninput="updateVolume(this.value)">
+      </div>
+    </div>
+
+    <div class="studio-row music-upload-row">
+      <div class="studio-label">🎧 Nhạc của bạn:</div>
+      <div class="studio-options music-custom-controls">
+        <input type="file" id="customMusicFile" accept="audio/*" class="file-input">
+        <label class="btn" for="customMusicFile">📁 Chọn tệp nhạc</label>
+        <input type="url" id="customMusicUrl" class="url-input music-url" placeholder="Hoặc dán link tệp nhạc https://...">
+        <button class="btn" id="loadMusicUrl" type="button">Tải link</button>
+        <button class="btn" id="playCustomMusic" type="button">▶ Phát</button>
+        <button class="btn" id="stopCustomMusic" type="button">■ Dừng</button>
+        <audio id="customAudioPlayer" preload="none" controls></audio>
+      </div>
+      <p class="pro-note">Có thể chọn tệp MP3/OGG/WAV từ máy hoặc dùng liên kết trực tiếp đến tệp âm thanh. Tệp trên máy chỉ phát trong phiên trình duyệt hiện tại.</p>
+    </div>
+
+    <div class="studio-row">
+      <div class="studio-label">🌌 Nền đồ họa sẵn có:</div>
+      <div class="studio-options">
+        <button class="theme-chip selected" data-bg="cosmic" onclick="setPresetBg('cosmic', this)">Vũ trụ Neon</button>
+        <button class="theme-chip" data-bg="cube" onclick="setPresetBg('cube', this)">Khối lập phương 3D</button>
+        <button class="theme-chip" data-bg="aurora" onclick="setPresetBg('aurora', this)">Cực quang xanh</button>
+        <button class="theme-chip" data-bg="sunset" onclick="setPresetBg('sunset', this)">Hoàng hôn tím</button>
+        <button class="theme-chip" data-bg="off" onclick="setPresetBg('off', this)">Tắt nền (Tối giản)</button>
+      </div>
+    </div>
+
+    <div class="studio-row">
+      <div class="studio-label">🖼️ Ảnh nền tự chọn:</div>
+      <div class="studio-options">
+        <div class="url-input-group">
+          <input type="url" class="url-input" id="bgUrlInput" placeholder="Dán link ảnh (https://...) rồi bấm Áp dụng">
+          <button class="btn" onclick="applyCustomBgUrl()">Áp dụng</button>
+        </div>
+        <label class="btn" style="cursor:pointer;">
+          📁 Chọn ảnh từ máy
+          <input type="file" id="bgFileInput" accept="image/*" style="display:none" onchange="handleBgFileUpload(event)">
+        </label>
+        <select id="bgFitSelect" class="pro-select" style="min-width:140px;" onchange="changeBgFit(this.value)" title="Cách hiển thị ảnh">
+          <option value="cover">Lấp đầy màn hình</option>
+          <option value="contain">Hiện trọn ảnh (không cắt)</option>
+        </select>
+        <span style="font-size:0.82rem; color:var(--text-muted);">Độ tối phủ:</span>
+        <input type="range" class="volume-slider" id="overlayDimSlider" min="0" max="80" value="22" oninput="updateOverlayDim(this.value)">
+      </div>
+    </div>
+  </div>
+
+  <div class="scramble-box">
+    <div class="scramble-text" id="scramble">Đang tạo công thức...</div>
+    <div class="scramble-actions">
+      <button class="btn" onclick="generateScramble()">↻ Đổi công thức tráo</button>
+    </div>
+  </div>
+
+  <div class="timer-area" id="timerArea">
+    <div class="timer-display" id="timer">0.00</div>
+    <div class="timer-hint" id="hint">Nhấn giữ phím Space (hoặc chạm giữ màn hình) để chuẩn bị</div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Tốt nhất (Best)</div>
+      <div class="stat-value" id="bestStat">-</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">ao5 hiện tại</div>
+      <div class="stat-value" id="ao5Stat">-</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">ao12 hiện tại</div>
+      <div class="stat-value" id="ao12Stat">-</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Trung bình tổng</div>
+      <div class="stat-value" id="meanStat">-</div>
+    </div>
+  </div>
+
+
+  <section class="pro-panel" aria-label="Công cụ luyện tập">
+    <h2>⚙️ Cài đặt luyện tập</h2>
+    <div class="pro-toolbar">
+      <label for="wcaInspection"><input id="wcaInspection" type="checkbox"> WCA inspection 15 giây</label>
+      <label for="practiceStage">Chế độ luyện:</label>
+      <select id="practiceStage" class="pro-select">
+        <option value="3x3">3×3 toàn bài</option><option value="Cross">Cross</option><option value="F2L">F2L</option><option value="OLL">OLL</option><option value="PLL">PLL</option>
+      </select>
+      <label for="holdDuration">Giữ phím:</label>
+      <select id="holdDuration" class="pro-select"><option value="300">0,3 giây</option><option value="500">0,5 giây</option><option value="700">0,7 giây</option></select>
+    </div>
+    <p class="pro-note">WCA: giữ Space để sẵn sàng, thả để bắt đầu inspection, nhấn Space lần nữa để bắt đầu solve. Quá 15 giây tự cộng +2; từ 17 giây trở lên tự đánh dấu DNF.</p>
+  </section>
+
+  <section class="pro-panel">
+    <h2>📈 Tiến độ &amp; thống kê CFOP</h2>
+    <div class="pro-grid">
+      <div><div class="stat-label" style="margin-bottom:8px">30 lượt gần nhất</div><div class="chart-wrap"><canvas id="progressChart" aria-label="Biểu đồ thời gian 30 lượt gần nhất"></canvas></div></div>
+      <div><div class="stat-label" style="margin-bottom:8px">Trung bình theo chế độ luyện</div><div class="cfop-grid">
+        <div class="cfop-card">Cross<b id="cfopCross">-</b></div><div class="cfop-card">F2L<b id="cfopF2L">-</b></div>
+        <div class="cfop-card">OLL<b id="cfopOLL">-</b></div><div class="cfop-card">PLL<b id="cfopPLL">-</b></div>
+      </div></div>
+    </div>
+    <p class="pro-note">Thống kê CFOP tính trung bình các lượt bạn đã chọn đúng chế độ luyện trước khi bấm giờ. Biểu đồ bỏ qua lượt DNF.</p>
+  </section>
+
+  <section class="pro-panel">
+    <h2>💾 Quản lý dữ liệu</h2>
+    <div class="pro-toolbar">
+      <label for="manualTime">Thêm thời gian:</label><input id="manualTime" class="pro-input" type="number" min="0.01" step="0.01" placeholder="Ví dụ: 24.58">
+      <button class="btn" id="addManualBtn" type="button">＋ Thêm lượt</button>
+      <button class="btn" id="exportBtn" type="button">⬇ Xuất backup</button>
+      <button class="btn" id="importBtn" type="button">⬆ Nhập backup</button>
+      <input class="file-input" id="importFile" type="file" accept="application/json,.json">
+    </div>
+    <p class="pro-note">Backup chứa lịch sử solve và cài đặt nền. Nên xuất backup định kỳ trước khi xóa dữ liệu trình duyệt hoặc đổi máy.</p>
+  </section>
+
+  <!-- Khung chú thích nằm ngay phía trên bảng lịch sử -->
+  <div class="legend-box">
+    <div class="legend-item">
+      <span class="badge-plus2">+2</span>
+      <span>Phạt cộng 2 giây (dừng đồng hồ khi mặt Rubik còn lệch quá 45°).</span>
+    </div>
+    <div class="legend-item">
+      <span class="badge-dnf">DNF</span>
+      <span>Chưa hoàn thành (lệch từ 2 mặt trở lên hoặc giải sai công thức).</span>
+    </div>
+    <div class="legend-item">
+      <span class="badge-ao">ao5 / ao12</span>
+      <span>Trung bình 5 hoặc 12 lượt gần nhất (đã loại bỏ 1 lượt nhanh nhất &amp; 1 lượt chậm nhất).</span>
+    </div>
+  </div>
+
+  <div class="history-section">
+    <div class="history-header">
+      <span>Lịch sử lượt giải (<span id="solveCount">0</span>)</span>
+      <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 400;">Bấm vào thời gian để xem scramble</span>
+    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Thời gian</th>
+            <th>ao5</th>
+            <th>ao12</th>
+            <th>Thao tác</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="detailModal" onclick="closeModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <h3 id="modalTitle">Chi tiết lượt giải</h3>
+      <p id="modalTime"></p>
+      <div class="modal-scramble" id="modalScramble"></div>
+      <div style="text-align: right; margin-top: 16px;">
+        <button class="btn" onclick="document.getElementById('detailModal').style.display='none'">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  </main>
+
+  <main class="app-view" id="cfopView">
+    <section class="pro-panel cfop-library">
+      <div class="section-heading">
+        <div><h2>📚 Thư viện CFOP 3×3</h2><p class="pro-note">Tách riêng từng bước để tra cứu và học công thức.</p></div>
+        <span class="library-count">119 trường hợp</span>
+      </div>
+      <div class="cfop-tabs" role="tablist" aria-label="Các bước CFOP">
+        <button class="cfop-tab active" data-stage="Cross">Cross</button>
+        <button class="cfop-tab" data-stage="F2L">F2L <small>41</small></button>
+        <button class="cfop-tab" data-stage="OLL">OLL <small>57</small></button>
+        <button class="cfop-tab" data-stage="PLL">PLL <small>21</small></button>
+      </div>
+      <div id="crossGuide" class="cross-guide">
+        <h3>Cross – Tạo dấu cộng tầng dưới</h3>
+        <p>Cross không có một bộ công thức cố định cho mọi trạng thái. Mục tiêu là đưa 4 viên cạnh có màu trắng xuống đúng vị trí, đồng thời khớp màu bên cạnh với tâm tương ứng.</p>
+        <ol>
+          <li><b>Quan sát:</b> xác định vị trí và hướng của cả 4 cạnh trắng trước khi xoay.</li>
+          <li><b>Lập kế hoạch:</b> cố gắng lên kế hoạch cả 4 cạnh trong khoảng 15 giây inspection.</li>
+          <li><b>Đưa cạnh lên tầng trên:</b> dùng U, F, R, L hoặc các lượt xoay ngược để đưa cạnh về vị trí dễ xử lý.</li>
+          <li><b>Ghép đúng màu tâm:</b> xoay tầng U cho màu cạnh trùng tâm bên, sau đó đưa cạnh xuống bằng lượt xoay mặt phù hợp.</li>
+          <li><b>Kiểm tra:</b> cả 4 cạnh trắng phải ở mặt đáy và 4 màu bên phải trùng với tâm.</li>
+        </ol>
+        <div class="cross-tip"><b>Mẹo luyện:</b> bắt đầu giải Cross ở mặt đáy ngay từ đầu; sau mỗi lượt, ghi lại số bước và thử giảm dần số lần xoay lại.</div>
+        <p class="pro-note">Khi Cross đã ổn định, chuyển sang F2L. Thư viện bên dưới tải đủ 41 trường hợp F2L, 57 OLL và 21 PLL.</p>
+      </div>
+      <div id="algorithmLibrary" hidden>
+        <div class="algorithm-toolbar">
+          <input id="algorithmSearch" class="pro-input algorithm-search" type="search" placeholder="Tìm tên case hoặc công thức..." autocomplete="off">
+          <select id="algorithmGroup" class="pro-select"><option value="">Tất cả nhóm</option></select>
+          <button class="btn" id="reloadAlgorithms" type="button">↻ Tải lại</button>
+        </div>
+        <p id="algorithmStatus" class="pro-note" aria-live="polite">Đang tải thư viện công thức...</p>
+        <div id="algorithmCards" class="algorithm-cards"></div>
+        <div class="algorithm-source">Nguồn dữ liệu thuật toán: <a href="https://github.com/andyjudson/cfop" target="_blank" rel="noopener noreferrer">andyjudson/cfop (MIT)</a>. Bạn cần kết nối Internet để tải danh sách công thức.</div>
+      </div>
+    </section>
+    <section class="pro-panel">
+      <h2>🧭 Ký hiệu công thức</h2>
+      <div class="notation-grid">
+        <div><b>R / L / U / D / F / B</b><span>Xoay mặt phải / trái / trên / dưới / trước / sau 90° theo chiều kim đồng hồ.</span></div>
+        <div><b>Dấu phẩy (')</b><span>Xoay mặt đó ngược chiều kim đồng hồ, ví dụ R'.</span></div>
+        <div><b>Số 2</b><span>Xoay 180°, ví dụ U2.</span></div>
+        <div><b>r / l / u / d / f / b</b><span>Xoay hai lớp cùng lúc (wide move).</span></div>
+        <div><b>M / E / S</b><span>Xoay lớp giữa: M giữa L–R, E giữa U–D, S giữa F–B.</span></div>
+        <div><b>x / y / z</b><span>Xoay toàn bộ khối Rubik.</span></div>
+      </div>
+    </section>
+  </main>
+
+  <main class="app-view" id="feedbackView">
+    <section class="pro-panel" id="releaseNotesBox">
+      <h2>📢 Thông báo cập nhật bản mới cho người dùng</h2>
+      <p class="pro-note">Bạn có thể chia sẻ hoặc xem nhanh những thay đổi mới nhất trên Rubik Timer Pro:</p>
+      <ul style="margin:8px 0 0 20px; color:#cbd5e1; font-size:0.88rem; line-height:1.6;">
+        <li><b>Ảnh 2D &amp; Demo 3D khớp công thức:</b> Tự động dựng trạng thái đầu vào đúng theo công thức F2L, OLL, PLL; bấm vào ảnh hoặc <b>🧊 Demo 3D</b> để xoay khối, chạy tự động hoặc đi từng bước.</li>
+        <li><b>Chống spam theo ngày Việt Nam:</b> Mỗi tài khoản được đăng tối đa <b>1 góp ý/ngày</b> và <b>1 báo lỗi/ngày</b> (reset lúc 00:00 giờ Việt Nam).</li>
+        <li><b>Kiểm tra email &amp; xác minh:</b> Chặn tên miền email giả/rác phổ biến khi đăng ký, tự gửi email xác minh và yêu cầu xác minh email trước khi gửi bài.</li>
+        <li><b>Quản trị viên (Admin):</b> Đã khắc phục lỗi xóa bài trên bảng điều khiển Admin (đảm bảo Firestore Rules đã mở quyền <code>delete</code> cho UID admin).</li>
+      </ul>
+    </section>
+
+    <section class="pro-panel feedback-panel">
+      <h2>💬 Góp ý / Báo lỗi cộng đồng</h2>
+      <p class="pro-note">Mọi người đều có thể xem các góp ý và báo lỗi đã gửi. Bạn cần đăng nhập để đăng bài. Mỗi tài khoản được gửi tối đa 1 góp ý và 1 báo lỗi trong một ngày theo giờ Việt Nam (đặt lại lúc 00:00). Tài khoản cần xác minh email trước khi đăng bài.</p>
+
+      <div class="account-panel">
+        <h3>👤 Tài khoản</h3>
+        <div id="authForms">
+          <div class="account-tabs" role="tablist" aria-label="Tài khoản">
+            <button class="cfop-tab active" id="accountLoginTab" type="button">Đăng nhập</button>
+            <button class="cfop-tab" id="accountRegisterTab" type="button">Đăng ký</button>
+          </div>
+          <form id="accountForm" class="auth-form">
+            <div id="accountNameWrap" hidden>
+              <label for="accountName">Tên hiển thị công khai</label>
+              <input id="accountName" class="pro-input wide-input" maxlength="40" autocomplete="nickname" placeholder="Tên mọi người sẽ thấy">
+            </div>
+            <label for="accountEmail">Email</label>
+            <input id="accountEmail" class="pro-input wide-input" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
+            <label for="accountPassword">Mật khẩu (ít nhất 6 ký tự)</label>
+            <input id="accountPassword" class="pro-input wide-input" type="password" autocomplete="current-password" required minlength="6">
+            <div id="accountConfirmWrap" hidden>
+              <label for="accountPasswordConfirm">Nhập lại mật khẩu</label>
+              <input id="accountPasswordConfirm" class="pro-input wide-input" type="password" autocomplete="new-password" minlength="6">
+            </div>
+            <button class="btn primary-action" id="accountSubmitBtn" type="submit">Đăng nhập</button>
+            <p id="accountStatus" class="auth-status" aria-live="polite">Đang chờ kết nối...</p>
+          </form>
+        </div>
+        <div id="accountSignedIn" class="account-signed-in" hidden>
+          <div>
+            <p id="accountIdentity" class="pro-note"></p>
+            <p id="emailVerifyNotice" class="pro-note" style="margin-top:4px;"></p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn" id="resendVerifyBtn" type="button" hidden>✉ Gửi lại email xác minh</button>
+            <button class="btn" id="refreshVerifyBtn" type="button" hidden>↻ Đã xác minh</button>
+            <button class="btn" id="accountSignOut" type="button">Đăng xuất</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="feedbackComposer" class="feedback-composer" hidden>
+        <h3>✍️ Đăng nội dung</h3>
+        <form id="feedbackForm" class="feedback-form">
+          <label for="feedbackType">Loại gửi</label>
+          <select id="feedbackType" class="pro-select" required><option value="Góp ý">Góp ý cải thiện</option><option value="Báo lỗi">Báo lỗi website</option></select>
+          <label for="feedbackMessage">Nội dung</label>
+          <textarea id="feedbackMessage" class="feedback-textarea" minlength="8" maxlength="3000" required placeholder="Mô tả góp ý hoặc các bước khiến lỗi xuất hiện..."></textarea>
+          <p id="dailyReportHint" class="daily-limit-note">Mỗi tài khoản được gửi 1 góp ý/ngày và 1 báo lỗi/ngày theo giờ Việt Nam.</p>
+          <button class="btn primary-action" type="submit" id="sendFeedbackBtn">Gửi nội dung</button>
+          <p id="feedbackStatus" class="pro-note" aria-live="polite">Đăng nhập để gửi nội dung.</p>
+        </form>
+      </div>
+    </section>
+
+    <section class="pro-panel">
+      <div class="section-heading"><h2>🌐 Bảng góp ý và báo lỗi công khai</h2><span id="publicFeedbackCount" class="library-count">0 bài</span></div>
+      <p class="pro-note">Nội dung và tên hiển thị sẽ công khai với mọi khách truy cập. Không đăng email, số điện thoại, mật khẩu hoặc thông tin riêng tư.</p>
+      <div id="publicFeedbackStatus" class="pro-note" aria-live="polite">Đang kết nối...</div>
+      <div id="publicFeedbackList" class="inbox-list public-feed"><div class="public-feed-empty">Đang tải bài đăng...</div></div>
+    </section>
+  </main>
+
+  <main class="app-view" id="adminView">
+    <section class="pro-panel">
+      <h2>🔐 Khu vực quản trị</h2>
+      <div id="adminLoginBox">
+        <p class="pro-note">Đăng nhập bằng tài khoản admin Firebase đã được thiết lập. Không nhập mật khẩu ở nơi công khai.</p>
+        <form id="adminLoginForm" class="feedback-form">
+          <label for="adminEmail">Email admin</label><input id="adminEmail" class="pro-input wide-input" type="email" autocomplete="username" required>
+          <label for="adminPassword">Mật khẩu</label><input id="adminPassword" class="pro-input wide-input" type="password" autocomplete="current-password" required>
+          <button class="btn primary-action" type="submit">Đăng nhập admin</button>
+          <p id="adminStatus" class="pro-note" aria-live="polite">Chưa đăng nhập.</p>
+        </form>
+      </div>
+      <div id="adminInbox" hidden>
+        <div class="inbox-heading"><p id="adminIdentity" class="pro-note">Đã xác thực admin</p><button class="btn" id="adminRefresh" type="button">↻ Làm mới</button><button class="btn btn-danger" id="adminLogout" type="button">Đăng xuất</button></div>
+        <div id="feedbackInboxList" class="inbox-list"><p class="empty-state">Đang tải...</p></div>
+      </div>
+    </section>
+    <section class="pro-panel">
+      <h2>🔒 Quản lý nội dung</h2>
+      <p class="pro-note">Danh sách bài đăng được công khai cho mọi người. Chỉ UID admin được cấu hình mới có quyền xóa bài; quy tắc này được kiểm tra bởi Firestore Rules.</p>
+    </section>
+  </main>
+
+  
+  <div class="modal-backdrop" id="algo3dModal" onclick="if(event.target.id==='algo3dModal') closeAlgo3dModal()">
+    <div class="modal algo-3d-modal" onclick="event.stopPropagation()">
+      <h3 id="algo3dTitle">Demo 3D</h3>
+      <div class="modal-scramble" id="algo3dMoves" style="font-size:0.95rem;"></div>
+      <canvas id="algo3dCanvas" width="400" height="270"></canvas>
+      <p id="algo3dStepStatus" class="pro-note" style="margin-top:4px;">Kéo chuột hoặc chạm để xoay góc nhìn 3D</p>
+      <div class="algo-3d-controls">
+        <button class="btn" type="button" id="algo3dPlayBtn">▶ Chạy</button>
+        <button class="btn" type="button" id="algo3dStepBtn">⏭ Từng bước</button>
+        <button class="btn" type="button" id="algo3dResetBtn">↺ Đặt lại</button>
+        <button class="btn btn-danger" type="button" onclick="closeAlgo3dModal()">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+  <script>
+    // ==========================================
+    // 1. HỆ THỐNG NỀN ĐỒ HỌA & ẢNH TÙY CHỈNH
+    // ==========================================
+    const bgLayer = document.getElementById('bgLayer');
+    const bgToggleBtn = document.getElementById('bgToggleBtn');
+    let bgSettings = (() => { try { return JSON.parse(localStorage.getItem('rubik_bg_settings_v1') || '{"mode":"preset","preset":"cosmic","customUrl":"","enabled":true}'); } catch { return {mode:'preset',preset:'cosmic',customUrl:'',enabled:true}; } })();
+
+    function applyBgSettings() {
+      bgLayer.className = '';
+      bgLayer.style.backgroundImage = '';
+      bgLayer.style.backgroundSize = bgSettings.fit || 'cover';
+      const dim = typeof bgSettings.overlayDim === 'number' ? bgSettings.overlayDim : 22;
+      const overlayEl = document.getElementById('bgOverlay');
+      if (overlayEl) {
+        const a1 = (dim / 100 * 0.6).toFixed(2);
+        const a2 = (dim / 100 * 1.4).toFixed(2);
+        overlayEl.style.background = `radial-gradient(circle at center, rgba(15, 23, 42, ${a1}), rgba(15, 23, 42, ${a2}))`;
+      }
+      const fitSel = document.getElementById('bgFitSelect');
+      if (fitSel) fitSel.value = bgSettings.fit || 'cover';
+      const dimSlider = document.getElementById('overlayDimSlider');
+      if (dimSlider) dimSlider.value = dim;
+
+      if (!bgSettings.enabled) {
+        bgLayer.classList.add('bg-theme-off');
+        bgToggleBtn.textContent = '🖼️ Nền: Tắt';
+        bgToggleBtn.classList.remove('active-pill');
+        return;
+      }
+
+      bgToggleBtn.textContent = '🖼️ Nền: Bật';
+      bgToggleBtn.classList.add('active-pill');
+
+      if (bgSettings.mode === 'custom' && bgSettings.customUrl) {
+        bgLayer.style.backgroundImage = `url("${bgSettings.customUrl}")`;
+      } else {
+        const theme = bgSettings.preset || 'cosmic';
+        bgLayer.classList.add('bg-theme-' + theme);
+        if (theme === 'off') {
+          bgToggleBtn.textContent = '🖼️ Nền: Tắt';
+          bgToggleBtn.classList.remove('active-pill');
+        }
+      }
+
+      document.querySelectorAll('[data-bg]').forEach(btn => {
+        const isMatch = bgSettings.enabled && bgSettings.mode === 'preset' && btn.dataset.bg === bgSettings.preset;
+        btn.classList.toggle('selected', isMatch);
+      });
+    }
+
+    function changeBgFit(fitMode) {
+      bgSettings.fit = fitMode;
+      saveBgSettings();
+      applyBgSettings();
+    }
+
+    function updateOverlayDim(val) {
+      bgSettings.overlayDim = Number(val);
+      saveBgSettings();
+      applyBgSettings();
+    }
+
+    function saveBgSettings() {
+      try {
+        localStorage.setItem('rubik_bg_settings_v1', JSON.stringify(bgSettings));
+      } catch (e) {
+        // Bỏ qua nếu ảnh upload quá lớn vượt quota localStorage
+      }
+    }
+
+    function setPresetBg(presetName) {
+      if (presetName === 'off') {
+        bgSettings.enabled = false;
+        bgSettings.preset = 'off';
+      } else {
+        bgSettings.enabled = true;
+        bgSettings.mode = 'preset';
+        bgSettings.preset = presetName;
+      }
+      saveBgSettings();
+      applyBgSettings();
+    }
+
+    function toggleBgOnOff() {
+      bgSettings.enabled = !bgSettings.enabled;
+      if (bgSettings.enabled && bgSettings.preset === 'off') {
+        bgSettings.preset = 'cosmic';
+        bgSettings.mode = 'preset';
+      }
+      saveBgSettings();
+      applyBgSettings();
+    }
+
+    function applyCustomBgUrl() {
+      const url = document.getElementById('bgUrlInput').value.trim();
+      if (!url) return;
+      bgSettings.enabled = true;
+      bgSettings.mode = 'custom';
+      bgSettings.customUrl = url;
+      saveBgSettings();
+      applyBgSettings();
+    }
+
+    function handleBgFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        bgSettings.enabled = true;
+        bgSettings.mode = 'custom';
+        bgSettings.customUrl = e.target.result;
+        applyBgSettings();
+        try {
+          localStorage.setItem('rubik_bg_settings_v1', JSON.stringify(bgSettings));
+        } catch (err) {
+          console.warn('Ảnh độ phân giải cao được giữ nguyên chất lượng trong phiên hiện tại.');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function toggleStudioPanel() {
+      const panel = document.getElementById('studioPanel');
+      const btn = document.getElementById('studioToggleBtn');
+      panel.classList.toggle('open');
+      btn.classList.toggle('active-pill', panel.classList.contains('open'));
+    }
+
+    // ==========================================
+    // 2. BỘ TẠO NHẠC NỀN NHẸ NHÀNG (WEB AUDIO API)
+    // ==========================================
+    let audioCtx = null;
+    let masterGain = null;
+    let isMusicPlaying = false;
+    let currentTrack = 'ambient';
+    let musicTimer = null;
+    let noiseNode = null;
+    let volumeLevel = 0.35;
+
+    const musicToggleBtn = document.getElementById('musicToggleBtn');
+
+    function initAudioContext() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = volumeLevel * 0.45;
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function createSoftRainNoise() {
+      if (!audioCtx) return;
+      stopRainNoise();
+      const bufferSize = audioCtx.sampleRate * 3;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      let lastOut = 0.0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        data[i] = (lastOut + (0.02 * white)) / 1.02;
+        lastOut = data[i];
+        data[i] *= 0.18;
+      }
+
+      const source = audioCtx.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 480;
+
+      const rainGain = audioCtx.createGain();
+      rainGain.gain.value = 0.22;
+
+      source.connect(filter);
+      filter.connect(rainGain);
+      rainGain.connect(masterGain);
+      source.start();
+      noiseNode = source;
+    }
+
+    function stopRainNoise() {
+      if (noiseNode) {
+        try { noiseNode.stop(); } catch (e) {}
+        noiseNode = null;
+      }
+    }
+
+    function playGentleNote(freq, duration, waveType = 'sine', noteVol = 0.25) {
+      if (!audioCtx || !isMusicPlaying) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = waveType;
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(noteVol, now + 0.35);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(gain);
+      gain.connect(masterGain);
+
+      osc.start(now);
+      osc.stop(now + duration + 0.05);
+    }
+
+    function startMusicLoop() {
+      stopMusicLoop();
+      initAudioContext();
+
+      if (currentTrack === 'ambient') {
+        createSoftRainNoise();
+        const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33]; // C major pentatonic
+        const playStep = () => {
+          if (!isMusicPlaying) return;
+          const note = scale[Math.floor(Math.random() * scale.length)];
+          playGentleNote(note, 3.2, 'sine', 0.22);
+          if (Math.random() > 0.5) {
+            setTimeout(() => playGentleNote(note * 0.5, 3.6, 'sine', 0.14), 450);
+          }
+        };
+        playStep();
+        musicTimer = setInterval(playStep, 2400);
+
+      } else if (currentTrack === 'zen') {
+        const drones = [174.61, 220.00, 261.63, 329.63]; // F3, A3, C4, E4
+        let idx = 0;
+        const playZen = () => {
+          if (!isMusicPlaying) return;
+          playGentleNote(drones[idx % drones.length], 5.5, 'sine', 0.24);
+          playGentleNote(drones[(idx + 2) % drones.length] * 1.5, 5.0, 'triangle', 0.08);
+          idx++;
+        };
+        playZen();
+        musicTimer = setInterval(playZen, 3800);
+
+      } else if (currentTrack === 'lofi') {
+        const chords = [
+          [261.63, 329.63, 392.00, 493.88], // Cmaj7
+          [220.00, 261.63, 329.63, 392.00], // Am7
+          [174.61, 220.00, 261.63, 329.63], // Fmaj7
+          [196.00, 246.94, 293.66, 349.23]  // G7
+        ];
+        let chordIdx = 0;
+        const playChord = () => {
+          if (!isMusicPlaying) return;
+          const chord = chords[chordIdx % chords.length];
+          chord.forEach((freq, i) => {
+            setTimeout(() => playGentleNote(freq, 3.4, 'triangle', 0.11), i * 140);
+          });
+          chordIdx++;
+        };
+        playChord();
+        musicTimer = setInterval(playChord, 3200);
+      }
+    }
+
+    function stopMusicLoop() {
+      if (musicTimer) {
+        clearInterval(musicTimer);
+        musicTimer = null;
+      }
+      stopRainNoise();
+    }
+
+    function toggleMusic() {
+      isMusicPlaying = !isMusicPlaying;
+      if (isMusicPlaying) {
+        musicToggleBtn.textContent = '🔊 Nhạc nền: Bật';
+        musicToggleBtn.classList.add('active-pill');
+        startMusicLoop();
+      } else {
+        musicToggleBtn.textContent = '🔇 Nhạc nền: Tắt';
+        musicToggleBtn.classList.remove('active-pill');
+        stopMusicLoop();
+      }
+    }
+
+    function selectMusicTrack(track, btnEl) {
+      currentTrack = track;
+      document.querySelectorAll('[data-track]').forEach(b => b.classList.remove('selected'));
+      if (btnEl) btnEl.classList.add('selected');
+      if (isMusicPlaying) {
+        startMusicLoop();
+      }
+    }
+
+    function updateVolume(val) {
+      volumeLevel = parseInt(val, 10) / 100;
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(volumeLevel * 0.45, audioCtx.currentTime, 0.05);
+      }
+    }
+
+    // ==========================================
+    // 3. LOGIC BẤM GIỜ & THỐNG KÊ RUBIK
+    // ==========================================
+    let solves = (() => { try { const data=JSON.parse(localStorage.getItem('rubik_solves_v1') || '[]'); return Array.isArray(data) ? data : []; } catch { return []; } })();
+    let currentScramble = '';
+
+    let state = 'IDLE'; // IDLE, HOLDING, READY, RUNNING
+    let holdTimeout = null;
+    let startTime = 0;
+    let timerInterval = null;
+
+    const timerEl = document.getElementById('timer');
+    const hintEl = document.getElementById('hint');
+    const scrambleEl = document.getElementById('scramble');
+    const timerArea = document.getElementById('timerArea');
+
+    function generateScramble() {
+      const faces = ['R', 'L', 'U', 'D', 'F', 'B'];
+      const axes = { R: 0, L: 0, U: 1, D: 1, F: 2, B: 2 };
+      const modifiers = ['', "'", '2'];
+      let seq = [];
+      let lastFace = '';
+      let secondLastFace = '';
+
+      while (seq.length < 20) {
+        const face = faces[Math.floor(Math.random() * faces.length)];
+        if (face === lastFace) continue;
+        if (secondLastFace && axes[face] === axes[lastFace] && axes[face] === axes[secondLastFace]) continue;
+
+        const mod = modifiers[Math.floor(Math.random() * modifiers.length)];
+        seq.push(face + mod);
+        secondLastFace = lastFace;
+        lastFace = face;
+      }
+
+      currentScramble = seq.join(' ');
+      scrambleEl.textContent = currentScramble;
+    }
+
+    function saveSolves() {
+      try { localStorage.setItem('rubik_solves_v1', JSON.stringify(solves)); }
+      catch (e) { alert('Không thể lưu thêm dữ liệu. Hãy xuất backup và kiểm tra dung lượng lưu trữ trình duyệt.'); }
+    }
+
+    function getEffectiveTime(solve) {
+      if (solve.penalty === 'DNF') return Infinity;
+      if (solve.penalty === '+2') return solve.time + 2;
+      return solve.time;
+    }
+
+    function formatDisplayTime(solve) {
+      if (solve.penalty === 'DNF') return 'DNF';
+      if (solve.penalty === '+2') return (solve.time + 2).toFixed(2) + '+';
+      return solve.time.toFixed(2);
+    }
+
+    function calcAverage(listSlice, n) {
+      if (listSlice.length < n) return '-';
+      const recent = listSlice.slice(-n).map(getEffectiveTime);
+      const dnfCount = recent.filter(t => t === Infinity).length;
+      if (dnfCount >= 2) return 'DNF';
+
+      recent.sort((a, b) => a - b);
+      recent.shift();
+      recent.pop();
+
+      const sum = recent.reduce((acc, val) => acc + val, 0);
+      return (sum / (n - 2)).toFixed(2);
+    }
+
+    function renderStatsAndHistory() {
+      document.getElementById('solveCount').textContent = solves.length;
+
+      const validTimes = solves.map(getEffectiveTime).filter(t => t !== Infinity);
+      document.getElementById('bestStat').textContent = validTimes.length
+        ? Math.min(...validTimes).toFixed(2)
+        : '-';
+
+      document.getElementById('meanStat').textContent = validTimes.length
+        ? (validTimes.reduce((a, b) => a + b, 0) / validTimes.length).toFixed(2)
+        : '-';
+
+      document.getElementById('ao5Stat').textContent = calcAverage(solves, 5);
+      document.getElementById('ao12Stat').textContent = calcAverage(solves, 12);
+
+      const tbody = document.getElementById('historyBody');
+      tbody.innerHTML = '';
+
+      for (let i = solves.length - 1; i >= 0; i--) {
+        const s = solves[i];
+        const subSlice = solves.slice(0, i + 1);
+        const rowAo5 = calcAverage(subSlice, 5);
+        const rowAo12 = calcAverage(subSlice, 12);
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${i + 1}</td>
+          <td class="time-cell" onclick="showDetail(${i})">${formatDisplayTime(s)}</td>
+          <td>${rowAo5}</td>
+          <td>${rowAo12}</td>
+          <td>
+            <div class="action-btns">
+              <button class="mini-btn ${s.penalty === '+2' ? 'active-plus2' : ''}" onclick="togglePenalty(${i}, '+2')" title="Phạt cộng 2 giây">+2</button>
+              <button class="mini-btn ${s.penalty === 'DNF' ? 'active-dnf' : ''}" onclick="togglePenalty(${i}, 'DNF')" title="Không hoàn thành">DNF</button>
+              <button class="mini-btn" onclick="deleteSolve(${i})" title="Xóa lượt này">✕</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    function togglePenalty(index, type) {
+      solves[index].penalty = solves[index].penalty === type ? null : type;
+      saveSolves();
+      renderStatsAndHistory();
+    }
+
+    function deleteSolve(index) {
+      solves.splice(index, 1);
+      saveSolves();
+      renderStatsAndHistory();
+    }
+
+    function clearAll() {
+      if (!solves.length) return;
+      if (confirm('Bạn có chắc muốn xóa toàn bộ lịch sử lượt giải không?')) {
+        solves = [];
+        saveSolves();
+        renderStatsAndHistory();
+        timerEl.textContent = '0.00';
+      }
+    }
+
+    function showDetail(index) {
+      const s = solves[index];
+      document.getElementById('modalTitle').textContent = `Lượt giải #${index + 1}`;
+      document.getElementById('modalTime').innerHTML = `Thành tích: <strong>${formatDisplayTime(s)}s</strong>`;
+      document.getElementById('modalScramble').textContent = s.scramble;
+      document.getElementById('detailModal').style.display = 'flex';
+    }
+
+    function closeModal(e) {
+      if (e.target.id === 'detailModal') {
+        document.getElementById('detailModal').style.display = 'none';
+      }
+    }
+
+    function handlePressStart() {
+      if (state === 'RUNNING') {
+        clearInterval(timerInterval);
+        const finalSeconds = parseFloat(timerEl.textContent);
+        state = 'IDLE';
+        hintEl.textContent = 'Nhấn giữ phím Space (hoặc chạm giữ màn hình) để chuẩn bị';
+
+        solves.push({
+          time: finalSeconds,
+          scramble: currentScramble,
+          penalty: null,
+          date: new Date().toISOString()
+        });
+        saveSolves();
+        renderStatsAndHistory();
+        generateScramble();
+        return;
+      }
+
+      if (state === 'IDLE') {
+        state = 'HOLDING';
+        timerEl.classList.add('holding');
+        timerEl.textContent = '0.00';
+        hintEl.textContent = 'Giữ yên...';
+
+        holdTimeout = setTimeout(() => {
+          if (state === 'HOLDING') {
+            state = 'READY';
+            timerEl.classList.remove('holding');
+            timerEl.classList.add('ready');
+            hintEl.textContent = 'Thả tay để bắt đầu!';
+          }
+        }, 300);
+      }
+    }
+
+    function handlePressEnd() {
+      if (state === 'HOLDING') {
+        clearTimeout(holdTimeout);
+        state = 'IDLE';
+        timerEl.classList.remove('holding');
+        hintEl.textContent = 'Nhấn giữ lâu hơn một chút (0.3s) để bắt đầu';
+        return;
+      }
+
+      if (state === 'READY') {
+        state = 'RUNNING';
+        timerEl.classList.remove('ready');
+        hintEl.textContent = 'Nhấn phím bất kỳ hoặc chạm màn hình để dừng';
+        startTime = performance.now();
+
+        timerInterval = setInterval(() => {
+          const elapsed = (performance.now() - startTime) / 1000;
+          timerEl.textContent = elapsed.toFixed(2);
+        }, 10);
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      // Không kích hoạt bấm giờ khi đang nhập link ảnh trong ô input
+      if (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+      if (document.getElementById('detailModal').style.display === 'flex') return;
+      if (e.repeat) return;
+
+      if (state === 'RUNNING') {
+        e.preventDefault();
+        handlePressStart();
+        return;
+      }
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        handlePressStart();
+      }
+    });
+
+    document.addEventListener('keyup', (e) => {
+      if (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        handlePressEnd();
+      }
+    });
+
+    timerArea.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      handlePressStart();
+    }, { passive: false });
+
+    timerArea.addEventListener('touchend', (e) => {
+      e.preventDefault();
+      handlePressEnd();
+    }, { passive: false });
+
+    // Khởi tạo ban đầu
+    applyBgSettings();
+    generateScramble();
+    renderStatsAndHistory();
+  </script>
+
+<script>
+/* RUBIK TIMER PRO — lớp nâng cấp, tương thích dữ liệu phiên bản cũ */
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const safeRead = (key, fallback) => { try { const v=localStorage.getItem(key); return v===null?fallback:JSON.parse(v); } catch { return fallback; } };
+  const oldSolves = safeRead('rubik_solves_v1', []);
+  solves = Array.isArray(oldSolves) ? oldSolves : [];
+  let inspectionStarted=0, inspectionPenalty=null, chartResizeObserver=null;
+  const wcaToggle=$('wcaInspection'), stageSelect=$('practiceStage'), holdSelect=$('holdDuration');
+  wcaToggle.checked = safeRead('rubik_wca_inspection_v1', false) === true;
+  stageSelect.value = safeRead('rubik_practice_stage_v1','3x3');
+  holdSelect.value = String(safeRead('rubik_hold_duration_v1',300));
+  wcaToggle.addEventListener('change',()=>localStorage.setItem('rubik_wca_inspection_v1',JSON.stringify(wcaToggle.checked)));
+  stageSelect.addEventListener('change',()=>localStorage.setItem('rubik_practice_stage_v1',JSON.stringify(stageSelect.value)));
+  holdSelect.addEventListener('change',()=>localStorage.setItem('rubik_hold_duration_v1',JSON.stringify(Number(holdSelect.value))));
+
+  // Dùng performance.now() làm nguồn thời gian, không đọc ngược số đã làm tròn trên màn hình.
+  window.handlePressStart = function() {
+    if (state === 'RUNNING') {
+      clearInterval(timerInterval);
+      const finalSeconds=Math.max(0,(performance.now()-startTime)/1000);
+      state='IDLE'; timerEl.classList.remove('holding','ready');
+      hintEl.textContent='Giữ Space 0,3 giây để chuẩn bị';
+      solves.push({time:finalSeconds,scramble:currentScramble,penalty:inspectionPenalty,stage:stageSelect.value,date:new Date().toISOString()});
+      inspectionPenalty=null; saveSolves(); renderStatsAndHistory(); renderProStats(); generateScramble();
+      timerEl.textContent=finalSeconds.toFixed(2);
+      return;
+    }
+    if (state === 'INSPECTING') {
+      clearInterval(timerInterval);
+      const inspected=(performance.now()-inspectionStarted)/1000;
+      if (inspected>=17) inspectionPenalty='DNF'; else if (inspected>=15) inspectionPenalty='+2'; else inspectionPenalty=null;
+      state='RUNNING'; timerEl.classList.remove('holding','ready');
+      hintEl.textContent=inspectionPenalty==='DNF'?'Inspection quá 17 giây — lượt này sẽ là DNF':inspectionPenalty==='+2'?'Inspection quá 15 giây — lượt này bị +2':'Đang giải — nhấn phím bất kỳ để dừng';
+      startTime=performance.now();
+      timerInterval=setInterval(()=>{timerEl.textContent=((performance.now()-startTime)/1000).toFixed(2);},25);
+      return;
+    }
+    if (state === 'IDLE') {
+      state='HOLDING'; timerEl.classList.add('holding'); timerEl.classList.remove('ready'); timerEl.textContent='0.00'; hintEl.textContent='Giữ yên...';
+      holdTimeout=setTimeout(()=>{if(state==='HOLDING'){state='READY';timerEl.classList.remove('holding');timerEl.classList.add('ready');hintEl.textContent=wcaToggle.checked?'Thả Space để bắt đầu inspection':'Thả tay để bắt đầu!';}},Number(holdSelect.value));
+    }
+  };
+  window.handlePressEnd = function() {
+    if(state==='HOLDING'){clearTimeout(holdTimeout);state='IDLE';timerEl.classList.remove('holding');hintEl.textContent='Giữ lâu hơn để sẵn sàng';return;}
+    if(state==='READY'){
+      timerEl.classList.remove('ready');
+      if(wcaToggle.checked){state='INSPECTING';inspectionStarted=performance.now();inspectionPenalty=null;hintEl.textContent='Inspection — nhấn Space để bắt đầu solve';timerInterval=setInterval(()=>{const t=(performance.now()-inspectionStarted)/1000;timerEl.textContent=Math.max(0,15-t).toFixed(2);timerEl.classList.toggle('holding',t>=15);if(t>=17)hintEl.textContent='Inspection đạt 17 giây — lượt này sẽ là DNF';else if(t>=15)hintEl.textContent='Inspection đạt 15 giây — lượt này sẽ bị +2';},25);}
+      else {state='RUNNING';hintEl.textContent='Đang giải — nhấn phím bất kỳ để dừng';startTime=performance.now();timerInterval=setInterval(()=>{timerEl.textContent=((performance.now()-startTime)/1000).toFixed(2);},25);}
+    }
+  };
+
+  // Hỗ trợ chuột máy tính; bỏ qua sự kiện chuột giả lập sau thao tác cảm ứng.
+  let lastTouch=0;
+  $('timerArea').addEventListener('touchstart',()=>{lastTouch=Date.now();},{passive:true});
+  $('timerArea').addEventListener('mousedown',e=>{if(Date.now()-lastTouch<700||e.button!==0)return;e.preventDefault();handlePressStart();});
+  window.addEventListener('mouseup',e=>{if(Date.now()-lastTouch<700||e.button!==0)return;handlePressEnd();});
+  document.addEventListener('keydown',e=>{if(e.code==='Escape'&&state==='INSPECTING'){clearInterval(timerInterval);state='IDLE';timerEl.textContent='0.00';timerEl.classList.remove('holding');hintEl.textContent='Inspection đã hủy';}});
+
+  function validSolve(s){return s&&Number.isFinite(Number(s.time))&&Number(s.time)>=0&&typeof s.scramble==='string';}
+  function renderProStats(){
+    const stages=['Cross','F2L','OLL','PLL'];
+    stages.forEach(stage=>{const vals=solves.filter(s=>s.stage===stage&&s.penalty!=='DNF').map(s=>Number(s.time)+(s.penalty==='+2'?2:0));$( 'cfop'+stage ).textContent=vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2)+'s':'-';});
+    drawChart();
+  }
+  function drawChart(){
+    const canvas=$('progressChart'); if(!canvas)return;
+    const rect=canvas.getBoundingClientRect(), dpr=Math.min(window.devicePixelRatio||1,2), w=Math.max(260,rect.width), h=Math.max(130,rect.height);
+    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+    const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+    const data=solves.slice(-30).map((s,i)=>({n:solves.length-Math.min(30,solves.length)+i+1,t:s.penalty==='DNF'?null:Number(s.time)+(s.penalty==='+2'?2:0)})).filter(x=>x.t!==null&&Number.isFinite(x.t));
+    if(!data.length){ctx.fillStyle='#94a3b8';ctx.font='13px system-ui';ctx.textAlign='center';ctx.fillText('Chưa có đủ dữ liệu để vẽ biểu đồ',w/2,h/2);return;}
+    const min=Math.min(...data.map(x=>x.t)),max=Math.max(...data.map(x=>x.t)),range=Math.max(1,max-min),pad={l:34,r:10,t:12,b:24};
+    ctx.strokeStyle='rgba(148,163,184,.18)';ctx.lineWidth=1;
+    for(let i=0;i<4;i++){const y=pad.t+(h-pad.t-pad.b)*i/3;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();}
+    ctx.fillStyle='#94a3b8';ctx.font='10px system-ui';ctx.textAlign='right';ctx.fillText(max.toFixed(1)+'s',pad.l-5,pad.t+4);ctx.fillText(min.toFixed(1)+'s',pad.l-5,h-pad.b+3);
+    const pts=data.map((d,i)=>({x:pad.l+(w-pad.l-pad.r)*(data.length===1?.5:i/(data.length-1)),y:pad.t+(h-pad.t-pad.b)*(1-(d.t-min)/range)}));
+    ctx.strokeStyle='#38bdf8';ctx.lineWidth=2;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();
+    ctx.fillStyle='#7dd3fc';pts.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill();});
+    ctx.textAlign='left';ctx.fillStyle='#94a3b8';ctx.fillText('#'+data[0].n,pad.l,h-5);ctx.textAlign='right';ctx.fillText('#'+data[data.length-1].n,w-pad.r,h-5);
+  }
+  window.addEventListener('resize',drawChart,{passive:true});
+
+  $('addManualBtn').addEventListener('click',()=>{const v=Number($('manualTime').value);if(!Number.isFinite(v)||v<=0){alert('Hãy nhập thời gian lớn hơn 0.');return;}solves.push({time:v,scramble:'Nhập thủ công',penalty:null,stage:stageSelect.value,date:new Date().toISOString()});saveSolves();renderStatsAndHistory();renderProStats();$('manualTime').value='';});
+  $('exportBtn').addEventListener('click',()=>{const payload={app:'Rubik Timer Pro',version:2,exportedAt:new Date().toISOString(),solves,background:safeRead('rubik_bg_settings_v1',null)};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='rubik-timer-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+  $('importBtn').addEventListener('click',()=>$('importFile').click());
+  $('importFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const parsed=JSON.parse(await file.text());const incoming=Array.isArray(parsed)?parsed:parsed.solves;if(!Array.isArray(incoming)||!incoming.every(validSolve))throw new Error('Dữ liệu solve không hợp lệ');if(!confirm('Nhập '+incoming.length+' lượt? Dữ liệu hiện tại sẽ được thay thế. Hãy chắc chắn bạn đã xuất backup trước.'))return;solves=incoming;saveSolves();if(parsed.background){localStorage.setItem('rubik_bg_settings_v1',JSON.stringify(parsed.background));location.reload();}renderStatsAndHistory();renderProStats();alert('Đã nhập backup thành công.');}catch(err){alert('Không thể nhập file: '+err.message);}finally{e.target.value='';}});
+
+  // Bổ sung dữ liệu cũ thiếu trường stage, không làm thay đổi thời gian/penalty/scramble.
+  solves.forEach(s=>{if(!s.stage)s.stage='3x3';});
+  saveSolves();
+  const originalRender=renderStatsAndHistory;
+  window.renderStatsAndHistory=function(){originalRender();renderProStats();};
+  renderStatsAndHistory();renderProStats();
+})();
+</script>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+
+  // Main navigation keeps each workspace separate.
+  document.querySelectorAll('.nav-tab[data-view]').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.app-view').forEach(view => view.classList.toggle('active', view.id === btn.dataset.view));
+    if (btn.dataset.view === 'cfopView' && !cfopLoaded) loadCfopData();
+  }));
+
+  // Custom music playback (built-in ambient generator remains available).
+  const player = $('customAudioPlayer');
+  let localAudioUrl = null;
+  const savedMusicUrl = localStorage.getItem('rubik_custom_music_url_v1') || '';
+  if (savedMusicUrl) { $('customMusicUrl').value = savedMusicUrl; player.src = savedMusicUrl; }
+  const oldUpdateVolume = window.updateVolume;
+  window.updateVolume = function(value) {
+    if (typeof oldUpdateVolume === 'function') oldUpdateVolume(value);
+    player.volume = Math.max(0, Math.min(1, Number(value) / 100));
+  };
+  $('customMusicFile').addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('audio/')) { alert('Vui lòng chọn một tệp âm thanh.'); e.target.value=''; return; }
+    if (localAudioUrl) URL.revokeObjectURL(localAudioUrl);
+    localAudioUrl = URL.createObjectURL(file);
+    player.src = localAudioUrl;
+    $('customMusicUrl').value = '';
+    localStorage.removeItem('rubik_custom_music_url_v1');
+    player.load();
+    player.play().catch(() => {});
+  });
+  $('loadMusicUrl').addEventListener('click', () => {
+    const url = $('customMusicUrl').value.trim();
+    if (!/^https?:\/\//i.test(url)) { alert('Liên kết nhạc phải bắt đầu bằng http:// hoặc https://'); return; }
+    if (localAudioUrl) { URL.revokeObjectURL(localAudioUrl); localAudioUrl = null; }
+    player.src = url;
+    localStorage.setItem('rubik_custom_music_url_v1', url);
+    player.load();
+    player.play().catch(() => { $('feedbackStatus').textContent = 'Trình duyệt chưa phát được link này. Hãy thử link trực tiếp đến tệp âm thanh.'; });
+  });
+  $('playCustomMusic').addEventListener('click', () => player.play().catch(() => alert('Không phát được. Hãy chọn tệp nhạc hoặc tải một đường dẫn hợp lệ trước.')));
+  $('stopCustomMusic').addEventListener('click', () => { player.pause(); player.currentTime = 0; });
+  player.addEventListener('error', () => { if (player.src) console.warn('Không thể tải tệp nhạc này. Có thể URL không trỏ trực tiếp đến tệp audio.'); });
+
+  // CFOP algorithm library. Cross is taught intuitively; F2L/OLL/PLL use the public MIT JSON data.
+  const CFOP_URLS = {
+    F2L: 'https://raw.githubusercontent.com/andyjudson/cfop/main/cfop-app/public/data/cfop-f2l.json',
+    OLL: 'https://raw.githubusercontent.com/andyjudson/cfop/main/cfop-app/public/data/cfop-oll.json',
+    PLL: 'https://raw.githubusercontent.com/andyjudson/cfop/main/cfop-app/public/data/cfop-pll.json'
+  };
+  const EXTERNAL_CFOP = 'https://cubeguide.app/learn/algorithms/';
+  let cfopLoaded = false;
+  let cfopData = {F2L:[], OLL:[], PLL:[]};
+  let currentCfopStage = 'Cross';
+  const algorithmCards = $('algorithmCards');
+  const statusEl = $('algorithmStatus');
+  function normalizeCases(payload, stage) {
+    let arr = Array.isArray(payload) ? payload : (payload.cases || payload.algorithms || payload.data || Object.values(payload).find(Array.isArray) || []);
+    return arr.map((item, index) => {
+      if (typeof item === 'string') return {name: stage + ' ' + (index + 1), notation: item, group: ''};
+      return {
+        name: String(item.name || item.case || item.id || (stage + ' ' + (index + 1))),
+        notation: String(item.notation || item.algorithm || item.alg || item.moves || ''),
+        group: String(item.group || item.category || item.family || '')
+      };
+    }).filter(item => item.notation.trim());
+  }
+  async function loadCfopData() {
+    statusEl.textContent = 'Đang tải 41 F2L, 57 OLL và 21 PLL...';
+    algorithmCards.innerHTML = '';
+    try {
+      const stages = ['F2L','OLL','PLL'];
+      const responses = await Promise.all(stages.map(async stage => {
+        const res = await fetch(CFOP_URLS[stage], {cache:'no-cache'});
+        if (!res.ok) throw new Error('Không tải được dữ liệu ' + stage + ' (' + res.status + ')');
+        return normalizeCases(await res.json(), stage);
+      }));
+      stages.forEach((stage, i) => { cfopData[stage] = responses[i]; });
+      cfopLoaded = true;
+      const expected = {F2L:41, OLL:57, PLL:21};
+      const countsOkay = stages.every(stage => cfopData[stage].length >= expected[stage]);
+      statusEl.textContent = countsOkay
+        ? 'Đã tải đủ 41 F2L, 57 OLL và 21 PLL. Chọn một case để xem/copy công thức.'
+        : 'Đã tải dữ liệu nhưng số trường hợp chưa khớp: ' + stages.map(x => x + ' ' + cfopData[x].length).join(' · ') + '. Hãy dùng liên kết thư viện dự phòng bên dưới.';
+      renderAlgorithms();
+    } catch (err) {
+      statusEl.textContent = 'Không tải được bộ công thức tự động: ' + err.message + '. Bạn vẫn có thể mở thư viện tham khảo trực tuyến.';
+      algorithmCards.innerHTML = '<div class="algorithm-card"><b>Thư viện công thức chưa tải được</b><p class="pro-note">Kiểm tra kết nối Internet hoặc thử lại. Trang vẫn dùng được đồng hồ và lịch sử bình thường.</p><p><a href="' + EXTERNAL_CFOP + '" target="_blank" rel="noopener noreferrer">Mở thư viện đầy đủ F2L / OLL / PLL</a></p></div>';
+    }
+  }
+  function renderAlgorithms() {
+    const stage = currentCfopStage;
+    const q = $('algorithmSearch').value.trim().toLowerCase();
+    const group = $('algorithmGroup').value;
+    const items = (cfopData[stage] || []).filter(item => (!group || item.group === group) && (!q || (item.name + ' ' + item.notation + ' ' + item.group).toLowerCase().includes(q)));
+    algorithmCards.innerHTML = '';
+    if (!items.length) {
+      algorithmCards.innerHTML = '<div class="empty-state">Không tìm thấy case phù hợp.</div>';
+      return;
+    }
+    items.forEach(item => {
+      const card = document.createElement('article'); card.className = 'algorithm-card';
+      const row = document.createElement('div'); row.className = 'cfop-visual-row';
+      const canvas2d = document.createElement('canvas');
+      canvas2d.className = 'cfop-2d-canvas'; canvas2d.width = 148; canvas2d.height = 148;
+      canvas2d.title = 'Bấm để mở Demo 3D';
+      drawCase2D(canvas2d, stage, item.notation);
+      canvas2d.addEventListener('click', () => openAlgo3dModal(stage, item.name, item.notation));
+
+      const info = document.createElement('div'); info.className = 'cfop-card-info';
+      const head = document.createElement('div'); head.className = 'algorithm-card-head';
+      const h = document.createElement('h3'); h.textContent = item.name;
+      const grp = document.createElement('span'); grp.className='algorithm-group'; grp.textContent=item.group;
+      head.append(h,grp);
+      const alg = document.createElement('code'); alg.className='algorithm-notation'; alg.textContent=item.notation;
+      info.append(head, alg);
+      row.append(canvas2d, info);
+
+      const actions = document.createElement('div'); actions.className='algorithm-actions';
+      const demoBtn = document.createElement('button'); demoBtn.className='mini-btn'; demoBtn.type='button'; demoBtn.textContent='🧊 Demo 3D';
+      demoBtn.addEventListener('click', () => openAlgo3dModal(stage, item.name, item.notation));
+      const copy = document.createElement('button'); copy.className='mini-btn'; copy.type='button'; copy.textContent='Copy công thức';
+      copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(item.notation); copy.textContent='Đã copy ✓'; } catch { copy.textContent='Không copy được'; } });
+      actions.append(demoBtn, copy); card.append(row, actions); algorithmCards.append(card);
+    });
+  }
+  document.querySelectorAll('.cfop-tab').forEach(btn => btn.addEventListener('click', () => {
+    currentCfopStage = btn.dataset.stage;
+    document.querySelectorAll('.cfop-tab').forEach(b => b.classList.toggle('active', b === btn));
+    const isCross = currentCfopStage === 'Cross';
+    $('crossGuide').hidden = !isCross;
+    $('algorithmLibrary').hidden = isCross;
+    if (!isCross) {
+      $('algorithmGroup').innerHTML = '<option value="">Tất cả nhóm</option>';
+      const groups = [...new Set((cfopData[currentCfopStage] || []).map(x => x.group).filter(Boolean))];
+      groups.forEach(group => { const opt=document.createElement('option'); opt.value=group; opt.textContent=group; $('algorithmGroup').append(opt); });
+      renderAlgorithms();
+    }
+  }));
+  $('algorithmSearch').addEventListener('input', renderAlgorithms);
+  $('algorithmGroup').addEventListener('change', renderAlgorithms);
+  $('reloadAlgorithms').addEventListener('click', () => { cfopLoaded=false; loadCfopData(); });
+
+
+  // ==========================================
+  // BỘ MÔ PHỎNG RUBIK 3x3 (2D + DEMO 3D KHỚP CÔNG THỨC)
+  // ==========================================
+  const FACE_COLORS = { U:'#facc15', D:'#f8fafc', F:'#22c55e', B:'#3b82f6', R:'#ef4444', L:'#f97316' };
+  function createSolvedCube() {
+    const c = {};
+    ['U','D','F','B','R','L'].forEach(f => c[f] = Array(9).fill(f));
+    return c;
+  }
+  function cloneCube(c) {
+    const n = {};
+    ['U','D','F','B','R','L'].forEach(f => n[f] = c[f].slice());
+    return n;
+  }
+  function rotFaceCW(arr) {
+    return [arr[6],arr[3],arr[0], arr[7],arr[4],arr[1], arr[8],arr[5],arr[2]];
+  }
+  function cycle4(c, a, b, d, e) {
+    const vals = a.map(([f,i]) => c[f][i]);
+    a.forEach(([f,i], k) => c[f][i] = e.map(([f2,i2]) => c[f2][i2])[k]);
+    e.forEach(([f,i], k) => c[f][i] = d.map(([f2,i2]) => c[f2][i2])[k]);
+    d.forEach(([f,i], k) => c[f][i] = b.map(([f2,i2]) => c[f2][i2])[k]);
+    b.forEach(([f,i], k) => c[f][i] = vals[k]);
+  }
+  function applySingleTurn(c, base) {
+    if (base === 'U') {
+      c.U = rotFaceCW(c.U);
+      cycle4(c, [['F',0],['F',1],['F',2]], [['L',0],['L',1],['L',2]], [['B',0],['B',1],['B',2]], [['R',0],['R',1],['R',2]]);
+    } else if (base === 'D') {
+      c.D = rotFaceCW(c.D);
+      cycle4(c, [['F',6],['F',7],['F',8]], [['R',6],['R',7],['R',8]], [['B',6],['B',7],['B',8]], [['L',6],['L',7],['L',8]]);
+    } else if (base === 'R') {
+      c.R = rotFaceCW(c.R);
+      cycle4(c, [['U',2],['U',5],['U',8]], [['B',6],['B',3],['B',0]], [['D',2],['D',5],['D',8]], [['F',2],['F',5],['F',8]]);
+    } else if (base === 'L') {
+      c.L = rotFaceCW(c.L);
+      cycle4(c, [['U',0],['U',3],['U',6]], [['F',0],['F',3],['F',6]], [['D',0],['D',3],['D',6]], [['B',8],['B',5],['B',2]]);
+    } else if (base === 'F') {
+      c.F = rotFaceCW(c.F);
+      cycle4(c, [['U',6],['U',7],['U',8]], [['R',0],['R',3],['R',6]], [['D',2],['D',1],['D',0]], [['L',8],['L',5],['L',2]]);
+    } else if (base === 'B') {
+      c.B = rotFaceCW(c.B);
+      cycle4(c, [['U',2],['U',1],['U',0]], [['L',0],['L',3],['L',6]], [['D',6],['D',7],['D',8]], [['R',8],['R',5],['R',2]]);
+    } else if (base === 'M') {
+      cycle4(c, [['U',1],['U',4],['U',7]], [['F',1],['F',4],['F',7]], [['D',1],['D',4],['D',7]], [['B',7],['B',4],['B',1]]);
+    } else if (base === 'E') {
+      cycle4(c, [['F',3],['F',4],['F',5]], [['R',3],['R',4],['R',5]], [['B',3],['B',4],['B',5]], [['L',3],['L',4],['L',5]]);
+    } else if (base === 'S') {
+      cycle4(c, [['U',3],['U',4],['U',5]], [['R',1],['R',4],['R',7]], [['D',5],['D',4],['D',3]], [['L',7],['L',4],['L',1]]);
+    }
+  }
+  function expandMove(token) {
+    const m = token.trim().match(/^([UDFBLRudfblrMESxyz])(2?'?|'?2?)$/);
+    if (!m) return [];
+    const face = m[1], mod = m[2] || '';
+    const turns = mod.includes('2') ? 2 : (mod.includes("'") ? 3 : 1);
+    const map = {
+      u: ['U', "E'"], d: ['D', 'E'], r: ['R', "M'"], l: ['L', 'M'], f: ['F', 'S'], b: ['B', "S'"],
+      x: ['R', "M'", "L'"], y: ['U', "E'", "D'"], z: ['F', 'S', "B'"]
+    };
+    const seq = map[face] || [face];
+    const out = [];
+    for (let t = 0; t < turns; t++) out.push(...seq);
+    return out;
+  }
+  function parseMoves(algStr) {
+    return String(algStr || '').replace(/[()]/g, ' ').trim().split(/\s+/).filter(Boolean);
+  }
+  function applyMoveToken(cube, token) {
+    expandMove(token).forEach(step => {
+      const base = step[0];
+      const count = step.includes("'") ? 3 : 1;
+      for (let i = 0; i < count; i++) applySingleTurn(cube, base);
+    });
+  }
+  function getCaseStartState(algStr) {
+    const cube = createSolvedCube();
+    const tokens = parseMoves(algStr).reverse();
+    tokens.forEach(tok => {
+      let inv = tok;
+      if (tok.includes('2')) inv = tok;
+      else if (tok.includes("'")) inv = tok.replace("'", '');
+      else inv = tok + "'";
+      applyMoveToken(cube, inv);
+    });
+    return cube;
+  }
+
+  function drawCase2D(canvas, stage, algStr) {
+    const ctx = canvas.getContext('2d');
+    const c = getCaseStartState(algStr);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (stage === 'F2L') {
+      // Góc nhìn 3D isometric thu nhỏ cho F2L
+      renderCubeIsometric(ctx, c, canvas.width, canvas.height, -0.62, 0.52);
+      return;
+    }
+    // Mặt trên U + viền cạnh F/R/B/L cho OLL & PLL
+    const pad = 22, cell = 32, gap = 3;
+    for (let r = 0; r < 3; r++) {
+      for (let col = 0; col < 3; col++) {
+        const idx = r * 3 + col;
+        const code = c.U[idx];
+        ctx.fillStyle = (stage === 'OLL' && code !== 'U') ? '#334155' : FACE_COLORS[code];
+        ctx.fillRect(pad + col * (cell + gap), pad + r * (cell + gap), cell, cell);
+      }
+    }
+    const drawSide = (arr, isHoriz, x0, y0) => {
+      for (let i = 0; i < 3; i++) {
+        const code = arr[i];
+        ctx.fillStyle = (stage === 'OLL' && code !== 'U') ? '#1e293b' : FACE_COLORS[code];
+        if (isHoriz) ctx.fillRect(x0 + i * (cell + gap), y0, cell, 9);
+        else ctx.fillRect(x0, y0 + i * (cell + gap), 9, cell);
+      }
+    };
+    drawSide([c.B[2], c.B[1], c.B[0]], true, pad, pad - 13);
+    drawSide([c.F[0], c.F[1], c.F[2]], true, pad, pad + 3 * (cell + gap) + 1);
+    drawSide([c.L[2], c.L[1], c.L[0]], false, pad - 13, pad);
+    drawSide([c.R[0], c.R[1], c.R[2]], false, pad + 3 * (cell + gap) + 1, pad);
+  }
+
+  function renderCubeIsometric(ctx, cube, w, h, yaw, pitch) {
+    ctx.clearRect(0, 0, w, h);
+    const scale = Math.min(w, h) * 0.24;
+    const cx = w / 2, cy = h / 2 + 4;
+    const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+    const cosX = Math.cos(pitch), sinX = Math.sin(pitch);
+    const project = ([x, y, z]) => {
+      const x1 = x * cosY - z * sinY;
+      const z1 = x * sinY + z * cosY;
+      const y2 = y * cosX - z1 * sinX;
+      const z2 = y * sinX + z1 * cosX;
+      return [cx + x1 * scale, cy - y2 * scale, z2];
+    };
+    const faces = [
+      { key:'U', normal:[0,1,0], origin:[-1.5,1.5,-1.5], u:[1,0,0], v:[0,0,1] },
+      { key:'D', normal:[0,-1,0], origin:[-1.5,-1.5,1.5], u:[1,0,0], v:[0,0,-1] },
+      { key:'F', normal:[0,0,1], origin:[-1.5,1.5,1.5], u:[1,0,0], v:[0,-1,0] },
+      { key:'B', normal:[0,0,-1], origin:[1.5,1.5,-1.5], u:[-1,0,0], v:[0,-1,0] },
+      { key:'R', normal:[1,0,0], origin:[1.5,1.5,1.5], u:[0,0,-1], v:[0,-1,0] },
+      { key:'L', normal:[-1,0,0], origin:[-1.5,1.5,-1.5], u:[0,0,1], v:[0,-1,0] }
+    ];
+    const quads = [];
+    faces.forEach(f => {
+      const [, , nz] = project(f.normal);
+      const [ox, oy, oz] = project([0,0,0]);
+      if (nz - oz <= 0.02) return;
+      for (let r = 0; r < 3; r++) {
+        for (let col = 0; col < 3; col++) {
+          const idx = r * 3 + col;
+          const m = 0.07;
+          const p = (du, dv) => [
+            f.origin[0] + (col + du) * f.u[0] + (r + dv) * f.v[0],
+            f.origin[1] + (col + du) * f.u[1] + (r + dv) * f.v[1],
+            f.origin[2] + (col + du) * f.u[2] + (r + dv) * f.v[2]
+          ];
+          const pts = [p(m,m), p(1-m,m), p(1-m,1-m), p(m,1-m)].map(project);
+          const avgZ = pts.reduce((s, pt) => s + pt[2], 0) / 4;
+          quads.push({ pts, avgZ, color: FACE_COLORS[cube[f.key][idx]] });
+        }
+      }
+    });
+    quads.sort((a, b) => a.avgZ - b.avgZ);
+    quads.forEach(q => {
+      ctx.beginPath();
+      q.pts.forEach((pt, i) => i ? ctx.lineTo(pt[0], pt[1]) : ctx.moveTo(pt[0], pt[1]));
+      ctx.closePath();
+      ctx.fillStyle = q.color;
+      ctx.fill();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    });
+  }
+
+  let demo3dState = { moves:[], step:0, baseCube:null, curCube:null, yaw:-0.62, pitch:0.52, timer:null };
+  function drawDemo3d() {
+    const canvas = $('algo3dCanvas');
+    if (!canvas || !demo3dState.curCube) return;
+    renderCubeIsometric(canvas.getContext('2d'), demo3dState.curCube, canvas.width, canvas.height, demo3dState.yaw, demo3dState.pitch);
+    $('algo3dStepStatus').textContent = `Bước ${demo3dState.step}/${demo3dState.moves.length} · Kéo để xoay khối 3D`;
+  }
+  window.openAlgo3dModal = function(stage, name, notation) {
+    clearInterval(demo3dState.timer); demo3dState.timer = null;
+    demo3dState.moves = parseMoves(notation);
+    demo3dState.step = 0;
+    demo3dState.baseCube = getCaseStartState(notation);
+    demo3dState.curCube = cloneCube(demo3dState.baseCube);
+    demo3dState.yaw = -0.62; demo3dState.pitch = 0.52;
+    $('algo3dTitle').textContent = `${stage} — ${name}`;
+    $('algo3dMoves').textContent = notation;
+    $('algo3dPlayBtn').textContent = '▶ Chạy';
+    $('algo3dModal').style.display = 'flex';
+    drawDemo3d();
+  };
+  window.closeAlgo3dModal = function() {
+    clearInterval(demo3dState.timer); demo3dState.timer = null;
+    $('algo3dModal').style.display = 'none';
+  };
+  function stepDemo3d() {
+    if (demo3dState.step >= demo3dState.moves.length) {
+      clearInterval(demo3dState.timer); demo3dState.timer = null;
+      $('algo3dPlayBtn').textContent = '▶ Chạy lại';
+      return false;
+    }
+    applyMoveToken(demo3dState.curCube, demo3dState.moves[demo3dState.step]);
+    demo3dState.step++;
+    drawDemo3d();
+    return true;
+  }
+  $('algo3dStepBtn').addEventListener('click', () => {
+    clearInterval(demo3dState.timer); demo3dState.timer = null;
+    $('algo3dPlayBtn').textContent = '▶ Chạy';
+    stepDemo3d();
+  });
+  $('algo3dResetBtn').addEventListener('click', () => {
+    clearInterval(demo3dState.timer); demo3dState.timer = null;
+    demo3dState.step = 0;
+    demo3dState.curCube = cloneCube(demo3dState.baseCube);
+    $('algo3dPlayBtn').textContent = '▶ Chạy';
+    drawDemo3d();
+  });
+  $('algo3dPlayBtn').addEventListener('click', () => {
+    if (demo3dState.timer) {
+      clearInterval(demo3dState.timer); demo3dState.timer = null;
+      $('algo3dPlayBtn').textContent = '▶ Chạy';
+      return;
+    }
+    if (demo3dState.step >= demo3dState.moves.length) {
+      demo3dState.step = 0;
+      demo3dState.curCube = cloneCube(demo3dState.baseCube);
+      drawDemo3d();
+    }
+    $('algo3dPlayBtn').textContent = '⏸ Tạm dừng';
+    demo3dState.timer = setInterval(() => {
+      if (!stepDemo3d()) $('algo3dPlayBtn').textContent = '▶ Chạy lại';
+    }, 520);
+  });
+  (() => {
+    const c = $('algo3dCanvas');
+    let dragging = false, lx = 0, ly = 0;
+    c.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; c.setPointerCapture(e.pointerId); });
+    c.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      demo3dState.yaw += (e.clientX - lx) * 0.012;
+      demo3dState.pitch = Math.max(-1.2, Math.min(1.2, demo3dState.pitch + (e.clientY - ly) * 0.012));
+      lx = e.clientX; ly = e.clientY;
+      drawDemo3d();
+    });
+    c.addEventListener('pointerup', () => { dragging = false; });
+  })();
+
+  // Firebase Authentication + public feedback board.
+  // Daily bug-report limit is enforced by Firestore Rules, not only by the UI.
+  const firebaseConfig = {
+    apiKey: 'AIzaSyDagLuxPSG3970r7TpS7XrDI1fl_chVvh4',
+    authDomain: 'rubik-timer-pro-4c1e2.firebaseapp.com',
+    projectId: 'rubik-timer-pro-4c1e2',
+    storageBucket: 'rubik-timer-pro-4c1e2.firebasestorage.app',
+    messagingSenderId: '986312879752',
+    appId: '1:986312879752:web:5aa829ca53ca1521bef93d',
+    measurementId: 'G-EBXLS06QHT'
+  };
+  const ADMIN_UID = 'iK8bl4llkJWOSxiSXR0zKvOqNQn2';
+  let auth = null, db = null, isAdmin = false, currentUser = null;
+  let publicFeedbackUnsubscribe = null;
+  let accountMode = 'login';
+  const configReady = Object.values(firebaseConfig).every(v => v && !v.includes('PASTE_'));
+
+  function setFeedbackStatus(message, isError=false) {
+    $('feedbackStatus').textContent = message;
+    $('feedbackStatus').style.color = isError ? '#fda4af' : '#94a3b8';
+  }
+  function setAccountStatus(message, isError=false) {
+    $('accountStatus').textContent = message;
+    $('accountStatus').style.color = isError ? '#fda4af' : '#94a3b8';
+  }
+  function friendlyAuthError(err) {
+    const code = err && err.code;
+    const map = {
+      'auth/email-already-in-use': 'Email này đã được đăng ký. Hãy đăng nhập.',
+      'auth/invalid-email': 'Địa chỉ email chưa hợp lệ.',
+      'auth/weak-password': 'Mật khẩu quá yếu. Hãy dùng ít nhất 6 ký tự.',
+      'auth/invalid-credential': 'Email hoặc mật khẩu không đúng.',
+      'auth/user-disabled': 'Tài khoản này đã bị vô hiệu hóa.',
+      'auth/too-many-requests': 'Bạn thử quá nhiều lần. Hãy thử lại sau.',
+      'auth/network-request-failed': 'Không có kết nối mạng. Hãy kiểm tra Internet.'
+    };
+    return map[code] || (err && err.message) || 'Đã xảy ra lỗi. Hãy thử lại.';
+  }
+  function setAccountMode(mode) {
+    accountMode = mode;
+    const registering = mode === 'register';
+    $('accountNameWrap').hidden = !registering;
+    $('accountConfirmWrap').hidden = !registering;
+    $('accountPassword').autocomplete = registering ? 'new-password' : 'current-password';
+    $('accountLoginTab').classList.toggle('active', !registering);
+    $('accountRegisterTab').classList.toggle('active', registering);
+    $('accountSubmitBtn').textContent = registering ? 'Tạo tài khoản' : 'Đăng nhập';
+    $('accountPasswordConfirm').required = registering;
+    setAccountStatus(registering ? 'Tạo tài khoản bằng email và mật khẩu.' : 'Đăng nhập để tham gia cộng đồng.');
+  }
+  $('accountLoginTab').addEventListener('click', () => setAccountMode('login'));
+  $('accountRegisterTab').addEventListener('click', () => setAccountMode('register'));
+
+  function vietnamDayTimestamp() {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(new Date());
+    const values = Object.fromEntries(parts.map(p => [p.type, p.value]));
+    return firebase.firestore.Timestamp.fromDate(new Date(Date.UTC(
+      Number(values.year), Number(values.month) - 1, Number(values.day)
+    )));
+  }
+  function formatFeedbackDate(value) {
+    if (!value || typeof value.toDate !== 'function') return 'Vừa gửi';
+    return value.toDate().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
+  }
+  function makeFeedbackCard(doc, isAdminMode=false) {
+    const data = doc.data() || {};
+    const item = document.createElement('article'); item.className = 'inbox-item';
+    const top = document.createElement('div'); top.className = 'inbox-item-top';
+    const left = document.createElement('div'); left.style.display = 'flex'; left.style.gap = '8px'; left.style.alignItems = 'center'; left.style.flexWrap = 'wrap';
+    const tag = document.createElement('span');
+    const isBug = data.type === 'Báo lỗi';
+    tag.className = 'feedback-tag ' + (isBug ? 'bug' : 'idea'); tag.textContent = isBug ? 'BÁO LỖI' : 'GÓP Ý';
+    const author = document.createElement('b'); author.textContent = (data.authorName || 'Thành viên').slice(0, 40);
+    left.append(tag, author);
+    const date = document.createElement('span'); date.className = 'inbox-meta'; date.textContent = formatFeedbackDate(data.createdAt);
+    top.append(left, date);
+    const body = document.createElement('p'); body.textContent = data.message || '';
+    item.append(top, body);
+
+    if (data.adminReply) {
+      const replyBox = document.createElement('div'); replyBox.className = 'admin-reply-box';
+      const replyHead = document.createElement('div'); replyHead.className = 'admin-reply-head';
+      replyHead.textContent = '🛡️ Phản hồi từ Admin' + (data.repliedAt ? ' · ' + formatFeedbackDate(data.repliedAt) : '');
+      const replyText = document.createElement('p'); replyText.className = 'admin-reply-text';
+      replyText.textContent = data.adminReply;
+      replyBox.append(replyHead, replyText);
+      item.append(replyBox);
+    }
+
+    if (isAdminMode) {
+      const replyForm = document.createElement('div'); replyForm.className = 'admin-reply-form';
+      const replyInput = document.createElement('input');
+      replyInput.className = 'admin-reply-input';
+      replyInput.placeholder = 'Nhập câu trả lời của Admin cho bài này...';
+      replyInput.maxLength = 1500;
+      replyInput.value = data.adminReply || '';
+
+      const saveReplyBtn = document.createElement('button');
+      saveReplyBtn.className = 'mini-btn';
+      saveReplyBtn.type = 'button';
+      saveReplyBtn.textContent = data.adminReply ? '💾 Cập nhật trả lời' : '💬 Gửi trả lời';
+      saveReplyBtn.addEventListener('click', async () => {
+        if (!auth || !auth.currentUser || auth.currentUser.uid !== ADMIN_UID) {
+          alert('Phiên admin không hợp lệ.'); return;
+        }
+        const text = replyInput.value.trim();
+        if (!text) { alert('Hãy nhập nội dung trả lời trước khi gửi.'); return; }
+        saveReplyBtn.disabled = true; saveReplyBtn.textContent = 'Đang lưu...';
+        try {
+          await db.collection('feedback').doc(doc.id).update({
+            adminReply: text,
+            repliedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          saveReplyBtn.textContent = 'Đã lưu ✓';
+          loadInbox();
+        } catch (err) {
+          saveReplyBtn.disabled = false; saveReplyBtn.textContent = '💬 Gửi trả lời';
+          alert('Không thể lưu trả lời (kiểm tra quyền update của Admin trong Firestore Rules): ' + friendlyAuthError(err));
+        }
+      });
+
+      const del = document.createElement('button'); del.className = 'mini-btn active-dnf'; del.type = 'button'; del.textContent = 'Xóa bài';
+      del.addEventListener('click', async () => {
+        if (!auth || !auth.currentUser || auth.currentUser.uid !== ADMIN_UID) {
+          alert('Phiên admin không hợp lệ. Hãy đăng nhập lại tài khoản quản trị.');
+          return;
+        }
+        if (!confirm('Xóa bài đăng này khỏi bảng công khai?')) return;
+        del.disabled = true; del.textContent = 'Đang xóa...';
+        try {
+          await db.collection('feedback').doc(doc.id).delete();
+          item.remove();
+        } catch (err) {
+          del.disabled = false; del.textContent = 'Xóa bài';
+          alert('Không thể xóa (kiểm tra Firestore Rules cho phép admin delete): ' + friendlyAuthError(err));
+        }
+      });
+      replyForm.append(replyInput, saveReplyBtn, del);
+      item.append(replyForm);
+    }
+    return item;
+  }
+  function subscribePublicFeedback() {
+    if (!db || publicFeedbackUnsubscribe) return;
+    $('publicFeedbackStatus').textContent = 'Đang tải bài đăng công khai...';
+    publicFeedbackUnsubscribe = db.collection('feedback').orderBy('createdAt', 'desc').limit(100).onSnapshot(snapshot => {
+      const list = $('publicFeedbackList'); list.innerHTML = '';
+      $('publicFeedbackCount').textContent = snapshot.size + ' bài gần đây';
+      if (snapshot.empty) {
+        list.innerHTML = '<div class="public-feed-empty">Chưa có góp ý hoặc báo lỗi nào. Hãy là người đầu tiên chia sẻ nhé!</div>';
+      } else {
+        snapshot.forEach(doc => list.append(makeFeedbackCard(doc, false)));
+      }
+      $('publicFeedbackStatus').textContent = 'Đang hiển thị tối đa 100 bài mới nhất.';
+    }, err => {
+      $('publicFeedbackStatus').textContent = 'Không tải được bảng công khai: ' + friendlyAuthError(err);
+      $('publicFeedbackList').innerHTML = '<div class="public-feed-empty">Hãy kiểm tra cấu hình Firebase và Firestore Rules.</div>';
+    });
+  }
+  function vietnamDayKey() {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
+  }
+  function localLimitKey(uid, type) {
+    return `rubik_limit_${uid}_${type}_${vietnamDayKey()}`;
+  }
+  async function checkDailyTypeUsed(uid, type) {
+    if (localStorage.getItem(localLimitKey(uid, type)) === '1') return true;
+    const today = vietnamDayTimestamp();
+    const colName = type === 'Báo lỗi' ? 'dailyBugLimits' : 'dailyIdeaLimits';
+    try {
+      const snap = await db.collection(colName).doc(uid).get();
+      if (snap.exists && snap.data().day && snap.data().day.toMillis() === today.toMillis()) {
+        localStorage.setItem(localLimitKey(uid, type), '1');
+        return true;
+      }
+    } catch (_) {}
+    // Kiểm tra thêm trên danh sách bài đã đăng hôm nay của uid này
+    try {
+      const qSnap = await db.collection('feedback').where('authorUid', '==', uid).limit(20).get();
+      let found = false;
+      qSnap.forEach(d => {
+        const item = d.data() || {};
+        if ((item.type || 'Góp ý') === type && item.createdAt && typeof item.createdAt.toDate === 'function') {
+          const itemDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(item.createdAt.toDate());
+          if (itemDay === vietnamDayKey()) found = true;
+        }
+      });
+      if (found) localStorage.setItem(localLimitKey(uid, type), '1');
+      return found;
+    } catch (_) {
+      return false;
+    }
+  }
+  async function updateDailyReportStatus() {
+    const hint = $('dailyReportHint');
+    if (!hint) return;
+  $('resendVerifyBtn').addEventListener('click', async () => {
+    if (!auth || !auth.currentUser) return;
+    try {
+      await auth.currentUser.sendEmailVerification();
+      setFeedbackStatus('Đã gửi lại email xác minh. Hãy kiểm tra hộp thư hoặc thư rác.');
+    } catch (err) {
+      setFeedbackStatus('Không gửi được email xác minh: ' + friendlyAuthError(err), true);
+    }
+  });
+  $('refreshVerifyBtn').addEventListener('click', async () => {
+    if (!auth || !auth.currentUser) return;
+    await auth.currentUser.reload();
+    showAccountState(auth.currentUser);
+  });
+
+    if (!currentUser || !db) {
+      hint.textContent = 'Đăng nhập và xác minh email để gửi. Mỗi tài khoản được gửi tối đa 1 góp ý/ngày và 1 báo lỗi/ngày theo giờ Việt Nam (reset lúc 00:00).';
+      $('sendFeedbackBtn').disabled = true;
+      return;
+    }
+    if (!currentUser.emailVerified) {
+      hint.textContent = 'Vui lòng xác minh email trước khi gửi. Sau khi bấm link trong email, nhấn "↻ Đã xác minh".';
+      $('sendFeedbackBtn').disabled = true;
+      return;
+    }
+    try {
+      const [bugUsed, ideaUsed] = await Promise.all([
+        checkDailyTypeUsed(currentUser.uid, 'Báo lỗi'),
+        checkDailyTypeUsed(currentUser.uid, 'Góp ý')
+      ]);
+      const selectedType = $('feedbackType').value;
+      const isSelectedUsed = selectedType === 'Báo lỗi' ? bugUsed : ideaUsed;
+      hint.textContent = `Hôm nay: Góp ý (${ideaUsed ? '1/1 - đã dùng' : '0/1 - còn lượt'}) · Báo lỗi (${bugUsed ? '1/1 - đã dùng' : '0/1 - còn lượt'}). Đặt lại lúc 00:00 giờ Việt Nam.`;
+      $('sendFeedbackBtn').disabled = isSelectedUsed;
+    } catch (err) {
+      hint.textContent = 'Không kiểm tra được lượt gửi hôm nay: ' + friendlyAuthError(err);
+      $('sendFeedbackBtn').disabled = false;
+    }
+  }
+  $('feedbackType').addEventListener('change', updateDailyReportStatus);
+
+  function showAccountState(user) {
+    currentUser = user || null;
+    $('authForms').hidden = !!user;
+    $('accountSignedIn').hidden = !user;
+    const verified = !!(user && user.emailVerified);
+    $('feedbackComposer').hidden = !user;
+    if (user) {
+      const display = user.displayName || (user.email ? user.email.split('@')[0] : 'Thành viên');
+      $('accountIdentity').textContent = 'Đã đăng nhập với tên hiển thị: ' + display + (user.email ? ' (' + user.email + ')' : '');
+      $('resendVerifyBtn').hidden = verified;
+      $('refreshVerifyBtn').hidden = verified;
+      if (verified) {
+        $('emailVerifyNotice').textContent = '✓ Email đã được xác minh.';
+        $('emailVerifyNotice').style.color = '#86efac';
+        setFeedbackStatus('Bạn đã đăng nhập và xác minh email. Bài đăng của bạn sẽ hiển thị công khai.');
+      } else {
+        $('emailVerifyNotice').textContent = '⚠ Email chưa xác minh. Hãy bấm link trong email đã gửi (kiểm tra cả mục Spam/Quảng cáo), sau đó bấm "↻ Đã xác minh".';
+        $('emailVerifyNotice').style.color = '#fde68a';
+        setFeedbackStatus('Cần xác minh email trước khi đăng góp ý hoặc báo lỗi.', true);
+      }
+    } else {
+      $('accountIdentity').textContent = '';
+      $('emailVerifyNotice').textContent = '';
+      $('resendVerifyBtn').hidden = true;
+      $('refreshVerifyBtn').hidden = true;
+    }
+    updateDailyReportStatus();
+  }
+  function showAdminState(user) {
+    isAdmin = !!(user && ADMIN_UID && !ADMIN_UID.includes('PASTE_') && user.uid === ADMIN_UID);
+    $('adminNav').hidden = !isAdmin;
+    if (isAdmin) {
+      $('adminLoginBox').hidden = true; $('adminInbox').hidden = false;
+      $('adminIdentity').textContent = 'Đã đăng nhập admin: ' + (user.email || 'tài khoản quản trị');
+      loadInbox();
+    } else {
+      $('adminLoginBox').hidden = false; $('adminInbox').hidden = true;
+    }
+  }
+
+  if (configReady && window.firebase) {
+    try {
+      firebase.initializeApp(firebaseConfig);
+      auth = firebase.auth(); db = firebase.firestore();
+      auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+      auth.onAuthStateChanged(user => {
+        showAccountState(user);
+        showAdminState(user);
+      });
+      subscribePublicFeedback();
+      $('publicFeedbackStatus').textContent = 'Đã kết nối. Bài đăng mới sẽ xuất hiện tự động.';
+      setAccountStatus('Bạn có thể đăng ký hoặc đăng nhập bằng email.');
+    } catch (err) {
+      $('publicFeedbackStatus').textContent = 'Lỗi khởi tạo Firebase: ' + friendlyAuthError(err);
+      setAccountStatus('Không thể khởi tạo kết nối Firebase.', true);
+    }
+  } else {
+    $('publicFeedbackStatus').textContent = 'Chưa cấu hình Firebase. Cần điền firebaseConfig và triển khai Firestore Rules để dùng tài khoản và bảng bài đăng chung.';
+    setAccountStatus('Website chưa được kết nối Firebase. Chủ website cần hoàn tất cấu hình.', true);
+    $('feedbackComposer').hidden = true;
+  }
+
+  $('accountForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!auth) { setAccountStatus('Firebase chưa được cấu hình.', true); return; }
+    const email = $('accountEmail').value.trim();
+    const password = $('accountPassword').value;
+    const button = $('accountSubmitBtn'); button.disabled = true;
+    try {
+      if (accountMode === 'register') {
+        const name = $('accountName').value.trim();
+        const confirmPassword = $('accountPasswordConfirm').value;
+        if (name.length < 2 || name.length > 40) throw new Error('Tên hiển thị cần từ 2 đến 40 ký tự.');
+        const normalizedEmail = email.toLowerCase();
+        const emailParts = normalizedEmail.split('@');
+        if (emailParts.length !== 2 || !/^[a-z0-9._%+-]{2,64}$/.test(emailParts[0])) {
+          throw new Error('Tên email chưa hợp lệ. Hãy nhập địa chỉ email thật.');
+        }
+        const domain = emailParts[1];
+        const domainParts = domain.split('.');
+        const tld = domainParts[domainParts.length - 1] || '';
+        const blockedDomains = new Set([
+          'example.com', 'example.org', 'example.net', 'test.com', 'fake.com',
+          'abc.com', 'asd.com', 'qwe.com', 'xyz.com', 'none.com', 'no.com',
+          'mailinator.com', 'tempmail.com', '10minutemail.com', 'guerrillamail.com',
+          'yopmail.com', 'throwawaymail.com', 'trashmail.com', 'sharklasers.com'
+        ]);
+        const blockedLocal = new Set(['test', 'fake', 'abc', 'asd', 'qwe', 'admin', 'noreply', 'no-reply', 'user', 'demo']);
+        if (
+          domainParts.length < 2 ||
+          domainParts.some(p => !p || !/^[a-z0-9-]+$/.test(p) || p.startsWith('-') || p.endsWith('-')) ||
+          tld.length < 2 || tld.length > 12 ||
+          blockedDomains.has(domain) ||
+          blockedLocal.has(emailParts[0])
+        ) {
+          throw new Error('Email không hợp lệ hoặc thuộc danh sách tên miền giả/tạm thời. Vui lòng dùng địa chỉ email thật.');
+        }
+        if (password.length < 6) throw new Error('Mật khẩu cần ít nhất 6 ký tự.');
+        if (password !== confirmPassword) throw new Error('Hai mật khẩu không khớp.');
+        const credential = await auth.createUserWithEmailAndPassword(normalizedEmail, password);
+        await credential.user.updateProfile({ displayName: name });
+        try {
+          await credential.user.sendEmailVerification();
+        } catch (_) {}
+        showAccountState(auth.currentUser);
+        setAccountStatus('Tạo tài khoản thành công! Đã gửi email xác minh — hãy mở hộp thư (hoặc thư rác) để xác minh trước khi đăng bài.');
+      } else {
+        await auth.signInWithEmailAndPassword(email, password);
+        $('accountPassword').value = '';
+        setAccountStatus('Đăng nhập thành công.');
+      }
+    } catch (err) { setAccountStatus(friendlyAuthError(err), true); }
+    finally { button.disabled = false; }
+  });
+  $('accountSignOut').addEventListener('click', async () => {
+    if (!auth) return;
+    try { await auth.signOut(); setFeedbackStatus('Bạn đã đăng xuất.'); }
+    catch (err) { setFeedbackStatus('Không thể đăng xuất: ' + friendlyAuthError(err), true); }
+  });
+
+  $('feedbackForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!db || !auth || !auth.currentUser) { setFeedbackStatus('Bạn cần đăng nhập trước khi gửi.', true); return; }
+    if (!auth.currentUser.emailVerified) { setFeedbackStatus('Bạn cần xác minh email trước khi gửi nội dung.', true); return; }
+    const user = auth.currentUser;
+    const type = $('feedbackType').value;
+    const message = $('feedbackMessage').value.trim();
+    if (message.length < 8) { setFeedbackStatus('Nội dung cần ít nhất 8 ký tự.', true); return; }
+    const btn = $('sendFeedbackBtn'); btn.disabled = true; btn.textContent = 'Đang gửi...';
+    const authorName = (user.displayName || (user.email ? user.email.split('@')[0] : 'Thành viên')).slice(0, 40);
+    try {
+      const alreadyUsed = await checkDailyTypeUsed(user.uid, type);
+      if (alreadyUsed) {
+        const limitErr = new Error('DAILY_LIMIT');
+        limitErr.code = type === 'Báo lỗi' ? 'daily-bug-limit' : 'daily-idea-limit';
+        throw limitErr;
+      }
+      const reportRef = db.collection('feedback').doc();
+      const reportData = {
+        type,
+        message,
+        authorName,
+        authorUid: user.uid,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+      const lockCol = type === 'Báo lỗi' ? 'dailyBugLimits' : 'dailyIdeaLimits';
+      const lockRef = db.collection(lockCol).doc(user.uid);
+      const today = vietnamDayTimestamp();
+      try {
+        await db.runTransaction(async transaction => {
+          const lockSnap = await transaction.get(lockRef);
+          if (lockSnap.exists && lockSnap.data().day && lockSnap.data().day.toMillis() === today.toMillis()) {
+            const limitError = new Error('DAILY_LIMIT');
+            limitError.code = type === 'Báo lỗi' ? 'daily-bug-limit' : 'daily-idea-limit';
+            throw limitError;
+          }
+          transaction.set(lockRef, {
+            day: today,
+            reportId: reportRef.id,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          transaction.set(reportRef, reportData);
+        });
+      } catch (txErr) {
+        if (txErr && (txErr.code === 'daily-bug-limit' || txErr.code === 'daily-idea-limit')) throw txErr;
+        // Nếu Firestore Rules chưa mở collection dailyIdeaLimits, vẫn lưu feedback và khóa theo authorUid + ngày
+        await reportRef.set(reportData);
+      }
+      localStorage.setItem(localLimitKey(user.uid, type), '1');
+      $('feedbackMessage').value = '';
+      setFeedbackStatus('Đã đăng thành công. Mọi người đều có thể xem bài đăng này.');
+      await updateDailyReportStatus();
+    } catch (err) {
+      if (err && (err.code === 'daily-bug-limit' || err.code === 'daily-idea-limit' || err.message === 'DAILY_LIMIT')) {
+        setFeedbackStatus(`Bạn đã sử dụng hết lượt "${type}" hôm nay. Hãy thử lại sau 00:00 (giờ Việt Nam).`, true);
+      } else if (err && err.code === 'permission-denied') {
+        setFeedbackStatus('Máy chủ đã từ chối thao tác. Hãy kiểm tra đã Publish Firestore Rules mới chưa.', true);
+      } else {
+        setFeedbackStatus('Gửi không thành công: ' + friendlyAuthError(err), true);
+      }
+    } finally {
+      btn.textContent = 'Gửi nội dung';
+      await updateDailyReportStatus();
+    }
+  });
+
+  $('adminLoginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!auth) { $('adminStatus').textContent = 'Firebase chưa được cấu hình.'; return; }
+    $('adminStatus').textContent = 'Đang xác thực...';
+    try {
+      const credential = await auth.signInWithEmailAndPassword($('adminEmail').value.trim(), $('adminPassword').value);
+      if (ADMIN_UID.includes('PASTE_') || credential.user.uid !== ADMIN_UID) {
+        $('adminStatus').textContent = 'Tài khoản đã đăng nhập nhưng chưa được cấp quyền admin.';
+        return;
+      }
+      $('adminPassword').value = ''; $('adminStatus').textContent = 'Đăng nhập thành công.';
+      showAdminState(credential.user);
+    } catch (err) { $('adminStatus').textContent = 'Đăng nhập thất bại: ' + friendlyAuthError(err); }
+  });
+  async function loadInbox() {
+    if (!db || !auth || !auth.currentUser || !isAdmin) return;
+    const list = $('feedbackInboxList'); list.innerHTML = '<p class="empty-state">Đang tải bài đăng...</p>';
+    try {
+      const snap = await db.collection('feedback').orderBy('createdAt', 'desc').limit(100).get();
+      list.innerHTML = '';
+      if (snap.empty) { list.innerHTML = '<p class="empty-state">Chưa có bài đăng nào.</p>'; return; }
+      snap.forEach(doc => list.append(makeFeedbackCard(doc, true)));
+    } catch (err) {
+      list.innerHTML = '';
+      const msg = document.createElement('p'); msg.className = 'empty-state';
+      msg.textContent = 'Không thể tải danh sách: ' + friendlyAuthError(err) + ' (kiểm tra Firestore Rules).';
+      list.append(msg);
+    }
+  }
+  $('adminRefresh').addEventListener('click', loadInbox);
+  $('adminLogout').addEventListener('click', async () => {
+    if (auth) await auth.signOut();
+    showAdminState(null);
+    $('adminLoginForm').reset();
+    document.querySelector('[data-view="feedbackView"]').click();
+  });
+})();
+</script>
+
+</body>
+</html>
